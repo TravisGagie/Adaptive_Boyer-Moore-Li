@@ -1,0 +1,20 @@
+[M::rb3_fmi_load_all::0.602*0.52] loaded the BWT
+[M::worker_pipeline::1.687*6.59] processed 5076 sequences
+[M::worker_pipeline::2.557*8.27] processed 5107 sequences
+[M::worker_pipeline::3.489*9.21] processed 5319 sequences
+[M::worker_pipeline::4.359*9.71] processed 5155 sequences
+[M::worker_pipeline::5.322*10.06] processed 5568 sequences
+[M::worker_pipeline::6.330*10.31] processed 5540 sequences
+[M::worker_pipeline::7.263*10.49] processed 5503 sequences
+[M::worker_pipeline::8.148*10.64] processed 5156 sequences
+[M::worker_pipeline::9.004*10.74] processed 5065 sequences
+[M::worker_pipeline::9.868*10.84] processed 5135 sequences
+[M::worker_pipeline::10.707*10.92] processed 5130 sequences
+[M::worker_pipeline::11.603*11.00] processed 5155 sequences
+[M::worker_pipeline::12.497*11.06] processed 5242 sequences
+[M::worker_pipeline::13.373*11.11] processed 5185 sequences
+[M::worker_pipeline::14.278*11.16] processed 5215 sequences
+[M::worker_pipeline::14.946*11.17] processed 3844 sequences
+[M::main] Version: 3.10-r285-dirty
+[M::main] CMD: $RB3_TOP mem -t 12 --top=10 -l 40 --pm=pm.sim.bin --pm-bin --interval $DATA/zymo.fmd $SIM/reads.fq
+[M::main] Real time: 14.995 sec; CPU: 167.065 sec; Peak RSS: 0.921 GB

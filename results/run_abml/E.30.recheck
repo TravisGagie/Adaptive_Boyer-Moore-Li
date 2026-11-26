@@ -1,0 +1,2 @@
+lines read: E.30.mem 17454060, $REFS/c1.top30.zst 17937687
+E.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT

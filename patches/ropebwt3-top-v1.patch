@@ -1,0 +1,314 @@
+diff --git a/fm-index.c b/fm-index.c
+index 03e1941..97bea24 100644
+--- a/fm-index.c
++++ b/fm-index.c
+@@ -527,6 +527,50 @@ int64_t rb3_fmd_smem_TG(void *km, const rb3_fmi_t *f, int64_t len, const uint8_t
+ 	return mem->n;
+ }
+ 
++/*
++ * Adaptive BML for the top_t longest MEMs of length at least *min_len in q:
++ * as rb3_fmd_smem_TG(), except that once top_t MEMs have been found, *min_len
++ * is kept at 1 plus the length of the top_t-th longest MEM found so far.
++ * heap[0..*n_heap) is a min-heap of the (up to top_t) longest lengths found.
++ * *min_len, heap and *n_heap are in/out, so they can be carried across several
++ * substrings of one read. MEMs are appended to mem (the caller resets mem->n)
++ * with off added to their coordinates, for q a substring starting at off.
++ *
++ * Raising min_len between steps is safe: rb3_fmd_smem1_TG() returns x such
++ * that no unreported MEM of length >= min_len starts before x, which also
++ * holds for any larger min_len.
++ */
++int64_t rb3_fmd_smem_TG_top(void *km, const rb3_fmi_t *f, int64_t len, const uint8_t *q, rb3_sai_v *mem, int64_t min_occ, int64_t *min_len, int32_t top_t, int64_t *heap, int32_t *n_heap, int64_t off)
++{
++	int64_t x = 0;
++	do {
++		size_t n0 = mem->n;
++		x = rb3_fmd_smem1_TG(km, f, min_occ, *min_len, len, q, x, mem, 0);
++		if (mem->n > n0) { // a new MEM was found
++			uint64_t info = mem->a[mem->n - 1].info;
++			int64_t l = (int64_t)(uint32_t)info - (int64_t)(info>>32), tmp;
++			int32_t i, n = *n_heap;
++			if (n < top_t) { // insert and sift up
++				i = n, heap[i] = l, *n_heap = ++n;
++				while (i > 0 && heap[(i-1)>>1] > heap[i])
++					tmp = heap[i], heap[i] = heap[(i-1)>>1], heap[(i-1)>>1] = tmp, i = (i-1)>>1;
++			} else if (l > heap[0]) { // replace the minimum and sift down
++				heap[0] = l, i = 0;
++				for (;;) {
++					int32_t c = 2*i + 1;
++					if (c >= n) break;
++					if (c + 1 < n && heap[c+1] < heap[c]) ++c;
++					if (heap[i] <= heap[c]) break;
++					tmp = heap[i], heap[i] = heap[c], heap[c] = tmp, i = c;
++				}
++			}
++			if (n == top_t && heap[0] + 1 > *min_len) *min_len = heap[0] + 1;
++			if (off > 0) mem->a[mem->n - 1].info = ((info>>32) + (uint64_t)off) << 32 | ((uint64_t)(uint32_t)info + (uint64_t)off);
++		}
++	} while (x < len);
++	return mem->n;
++}
++
+ int32_t rb3_fmd_smem_present(const rb3_fmi_t *f, int64_t len, const uint8_t *q, int64_t min_len)
+ {
+ 	int64_t x = 0;
+diff --git a/fm-index.h b/fm-index.h
+index c071711..d2e1e5a 100644
+--- a/fm-index.h
++++ b/fm-index.h
+@@ -71,6 +71,7 @@ int64_t rb3_fmi_retrieve(const rb3_fmi_t *f, int64_t k, kstring_t *s);
+ void rb3_fmd_extend(const rb3_fmi_t *f, const rb3_sai_t *ik, rb3_sai_t ok[RB3_ASIZE], int is_back);
+ int64_t rb3_fmd_smem(void *km, const rb3_fmi_t *f, int64_t len, const uint8_t *q, rb3_sai_v *mem, int64_t min_occ, int64_t min_len);
+ int64_t rb3_fmd_smem_TG(void *km, const rb3_fmi_t *f, int64_t len, const uint8_t *q, rb3_sai_v *mem, int64_t min_occ, int64_t min_len);
++int64_t rb3_fmd_smem_TG_top(void *km, const rb3_fmi_t *f, int64_t len, const uint8_t *q, rb3_sai_v *mem, int64_t min_occ, int64_t *min_len, int32_t top_t, int64_t *heap, int32_t *n_heap, int64_t off);
+ int32_t rb3_fmd_smem_present(const rb3_fmi_t *f, int64_t len, const uint8_t *q, int64_t min_len);
+ 
+ int64_t rb3_ssa(const rb3_fmi_t *f, const rb3_ssa_t *sa, int64_t k, int64_t *si);
+diff --git a/search.c b/search.c
+index 8087f23..1987200 100644
+--- a/search.c
++++ b/search.c
+@@ -18,7 +18,7 @@ typedef enum { RB3_SA_MEM_TG, RB3_SA_MEM_ORI, RB3_SA_SW, RB3_SA_HAPDIV } rb3_sea
+ typedef struct {
+ 	uint32_t flag;
+ 	int32_t n_threads, min_gap_len, hapdiv_k, hapdiv_w;
+-	int32_t max_pos;
++	int32_t max_pos, top_t;
+ 	rb3_search_algo_t algo;
+ 	int64_t min_occ, min_len, max_all_out;
+ 	int64_t batch_size;
+@@ -43,6 +43,7 @@ typedef struct mp_tbuf_s {
+ 	int32_t n_gap, m_gap;
+ 	uint64_t *gap;
+ 	rb3_sai_v mem; // this is allocated from km
++	int64_t *top_heap; // --top: a min-heap of the longest MEM lengths found in the current read
+ } m_tbuf_t;
+ 
+ typedef struct {
+@@ -55,8 +56,9 @@ typedef struct {
+ 	char *name;
+ 	uint8_t *seq;
+ 	int64_t id, n_pos;
+-	int32_t len, n_mem, n_gap;
++	int32_t len, n_mem, n_gap, n_pm;
+ 	uint64_t *gap;
++	uint64_t *pm; // --pm: this read's pseudo-MEMs, each start<<32|end (0-based, end exclusive)
+ 	m_sai_pos_t *mem;
+ } m_seq_t;
+ 
+@@ -65,6 +67,11 @@ typedef struct {
+ 	int64_t id;
+ 	rb3_fmi_t fmi;
+ 	rb3_seqio_t *fp;
++	FILE *pm_fp; // --pm: the pseudo-MEM file, and one line read ahead
++	char *pm_line;
++	size_t pm_cap;
++	int64_t pm_st, pm_en, pm_lineno;
++	int pm_has;
+ } pipeline_t;
+ 
+ typedef struct {
+@@ -100,7 +107,33 @@ static void worker_for_seq(void *data, long i, int tid)
+ 	} else { // MEM algorithms
+ 		int32_t i;
+ 		b->mem.n = 0;
+-		if (p->opt->algo == RB3_SA_MEM_TG)
++		if (p->opt->algo == RB3_SA_MEM_TG && p->opt->top_t > 0) { // --top: the top_t longest MEMs, by adaptive BML
++			const int32_t t = p->opt->top_t;
++			int64_t min_len = p->opt->min_len, *heap = b->top_heap;
++			int32_t j, k, n_heap = 0;
++			if (p->pm_fp) { // --pm: search the pseudo-MEMs, longest first, then the whole read from 1 if they hold < t MEMs
++				for (j = 0; j < s->n_pm; ++j) {
++					int64_t st = s->pm[j]>>32, en = (uint32_t)s->pm[j];
++					if (en - st < min_len) break; // neither this pseudo-MEM nor a later one can hold a MEM of length >= min_len
++					rb3_fmd_smem_TG_top(b->km, &p->fmi, en - st, s->seq + st, &b->mem, p->opt->min_occ, &min_len, t, heap, &n_heap, st);
++				}
++				free(s->pm); s->pm = 0, s->n_pm = 0;
++				if (n_heap < t) {
++					min_len = 1, n_heap = 0, b->mem.n = 0;
++					rb3_fmd_smem_TG_top(b->km, &p->fmi, s->len, s->seq, &b->mem, p->opt->min_occ, &min_len, t, heap, &n_heap, 0);
++				}
++			} else rb3_fmd_smem_TG_top(b->km, &p->fmi, s->len, s->seq, &b->mem, p->opt->min_occ, &min_len, t, heap, &n_heap, 0);
++			if (n_heap == t) { // keep t longest MEMs: those longer than the t-th longest length, and enough of that length
++				int32_t need = t;
++				for (j = 0; j < (int32_t)b->mem.n; ++j)
++					if ((int64_t)(uint32_t)b->mem.a[j].info - (int64_t)(b->mem.a[j].info>>32) > heap[0]) --need;
++				for (j = k = 0; j < (int32_t)b->mem.n; ++j) {
++					int64_t l = (int64_t)(uint32_t)b->mem.a[j].info - (int64_t)(b->mem.a[j].info>>32);
++					if (l > heap[0] || (l == heap[0] && need-- > 0)) b->mem.a[k++] = b->mem.a[j];
++				}
++				b->mem.n = k;
++			}
++		} else if (p->opt->algo == RB3_SA_MEM_TG)
+ 			rb3_fmd_smem_TG(b->km, &p->fmi, s->len, s->seq, &b->mem, p->opt->min_occ, p->opt->min_len);
+ 		else if (p->opt->algo == RB3_SA_MEM_ORI)
+ 			rb3_fmd_smem(b->km, &p->fmi, s->len, s->seq, &b->mem, p->opt->min_occ, p->opt->min_len);
+@@ -361,6 +394,56 @@ static void write_hapdiv(step_t *t)
+ 	free(t->hapdiv);
+ }
+ 
++/*
++ * --pm: read the next line "NAME<tab>START<tab>END" (0-based start, end
++ * exclusive) of the pseudo-MEM file into p->pm_*; p->pm_line then holds NAME.
++ * Sets p->pm_has = 0 at the end of the file.
++ */
++static void pm_next(pipeline_t *p)
++{
++	ssize_t l;
++	char *q, *r;
++	p->pm_has = 0;
++	while ((l = getline(&p->pm_line, &p->pm_cap, p->pm_fp)) >= 0) {
++		++p->pm_lineno;
++		if (p->pm_line[0] == '\n' || p->pm_line[0] == '#') continue;
++		if ((q = strchr(p->pm_line, '\t')) == 0) break;
++		*q++ = 0;
++		p->pm_st = strtol(q, &r, 10);
++		if (r == q || *r != '\t') break;
++		q = r + 1;
++		p->pm_en = strtol(q, &r, 10);
++		if (r == q || p->pm_st < 0 || p->pm_en <= p->pm_st) break;
++		p->pm_has = 1;
++		return;
++	}
++	if (l >= 0) {
++		fprintf(stderr, "ERROR: malformed line %ld in the pseudo-MEM file\n", (long)p->pm_lineno);
++		exit(1);
++	}
++}
++
++/*
++ * --pm: attach to read s its pseudo-MEMs, which must be the next lines of the
++ * file and in non-increasing order by length.
++ */
++static void pm_attach(pipeline_t *p, m_seq_t *s)
++{
++	int32_t m_pm = 0;
++	int64_t last = INT64_MAX;
++	s->n_pm = 0, s->pm = 0;
++	while (p->pm_has && s->name && strcmp(p->pm_line, s->name) == 0) {
++		if (p->pm_en > s->len || p->pm_en - p->pm_st > last) {
++			fprintf(stderr, "ERROR: line %ld of the pseudo-MEM file: beyond the end of read '%s', or longer than the previous pseudo-MEM\n", (long)p->pm_lineno, s->name);
++			exit(1);
++		}
++		last = p->pm_en - p->pm_st;
++		RB3_GROW0(uint64_t, s->pm, s->n_pm, m_pm);
++		s->pm[s->n_pm++] = (uint64_t)p->pm_st<<32 | (uint64_t)p->pm_en;
++		pm_next(p);
++	}
++}
++
+ static void *worker_pipeline(void *shared, int step, void *in)
+ {
+ 	pipeline_t *p = (pipeline_t*)shared;
+@@ -381,6 +464,7 @@ static void *worker_pipeline(void *shared, int step, void *in)
+ 			s->len = len;
+ 			s->id = p->id++;
+ 			s->mem = 0, s->n_mem = 0;
++			if (p->pm_fp) pm_attach(p, s);
+ 			tot += len;
+ 			if (tot >= p->opt->batch_size)
+ 				break;
+@@ -406,8 +490,10 @@ static void *worker_pipeline(void *shared, int step, void *in)
+ 					t->rst_rev = RB3_CALLOC(rb3_swrst_t, n_seq);
+ 			}
+ 			t->buf = RB3_CALLOC(m_tbuf_t, p->opt->n_threads);
+-			for (i = 0; i < p->opt->n_threads; ++i)
++			for (i = 0; i < p->opt->n_threads; ++i) {
+ 				t->buf[i].km = p->opt->flag & RB3_MF_NO_KALLOC? 0 : km_init();
++				if (p->opt->top_t > 0) t->buf[i].top_heap = RB3_CALLOC(int64_t, p->opt->top_t);
++			}
+ 			return t;
+ 		}
+ 	} else if (step == 1) {
+@@ -420,6 +506,7 @@ static void *worker_pipeline(void *shared, int step, void *in)
+ 		for (i = 0; i < p->opt->n_threads; ++i) {
+ 			kfree(t->buf[i].km, t->buf[i].mem.a);
+ 			km_destroy(t->buf[i].km);
++			free(t->buf[i].top_heap);
+ 		}
+ 		free(t->buf);
+ 		if (p->opt->algo == RB3_SA_HAPDIV)
+@@ -442,6 +529,8 @@ static ko_longopt_t long_options[] = {
+ 	{ "old-mem",         ko_no_argument,       305 },
+ 	{ "all-e2e",         ko_no_argument,       306 },
+ 	{ "gap-seq",         ko_no_argument,       307 },
++	{ "top",             ko_required_argument, 308 },
++	{ "pm",              ko_required_argument, 309 },
+ 	{ "no-kalloc",       ko_no_argument,       501 },
+ 	{ "dbg-dawg",        ko_no_argument,       502 },
+ 	{ "dbg-sw",          ko_no_argument,       503 },
+@@ -453,12 +542,14 @@ static ko_longopt_t long_options[] = {
+ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ {
+ 	int32_t c, j, is_line = 0, ret, load_flag = 0, no_ssa = 0;
++	const char *fn_pm = 0;
+ 	rb3_mopt_t opt;
+ 	pipeline_t p;
+ 	ketopt_t o = KETOPT_INIT;
+ 
+ 	rb3_mopt_init(&opt);
+ 	p.opt = &opt, p.id = 0;
++	p.pm_fp = 0, p.pm_line = 0, p.pm_cap = 0, p.pm_has = 0, p.pm_lineno = 0;
+ 	while ((c = ketopt(&o, argc, argv, 1, "Ll:c:t:K:MdN:A:B:O:E:C:m:k:uj:ey:a:w:p:bg:", long_options)) >= 0) {
+ 		if (c == 'L') is_line = 1;
+ 		else if (c == 'a') opt.algo = RB3_SA_HAPDIV, opt.hapdiv_k = atoi(o.arg);
+@@ -491,6 +582,8 @@ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ 		else if (c == 305) opt.algo = RB3_SA_MEM_ORI;
+ 		else if (c == 306) opt.flag |= RB3_MF_WRITE_ALL, opt.swo.flag |= RB3_SWF_E2E, opt.swo.end_len = 1, no_ssa = 1;
+ 		else if (c == 307) opt.flag |= RB3_MF_GAP_SEQ; // --gap-seq
++		else if (c == 308) opt.top_t = atoi(o.arg); // --top
++		else if (c == 309) fn_pm = o.arg; // --pm
+ 		else if (c == 501) opt.flag |= RB3_MF_NO_KALLOC;
+ 		else if (c == 502) rb3_dbg_flag |= RB3_DBG_DAWG;
+ 		else if (c == 503) rb3_dbg_flag |= RB3_DBG_SW;
+@@ -514,6 +607,10 @@ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ 	}
+ 	if (opt.algo == RB3_SA_HAPDIV)
+ 		opt.swo.flag |= RB3_SWF_E2E | RB3_SWF_HAPDIV;
++	if ((fn_pm && opt.top_t <= 0) || (opt.top_t > 0 && (opt.algo != RB3_SA_MEM_TG || opt.min_gap_len > 0 || (opt.flag & RB3_MF_WRITE_COV)))) {
++		fprintf(stderr, "ERROR: --pm requires --top; --top works only with the default MEM algorithm, and not with --gap or --cov\n");
++		return 1;
++	}
+ 
+ 	if (argc - o.ind < 2) {
+ 		fprintf(stdout, "Usage: ropebwt3 %s [options] <idx.fmr> <seq.fa> [...]\n", argv[0]);
+@@ -521,6 +618,10 @@ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ 		if (strcmp(argv[0], "mem") == 0 || strcmp(argv[0], "search") == 0) {
+ 			fprintf(stderr, "  -l INT      min MEM length [%ld]\n", (long)opt.min_len);
+ 			fprintf(stderr, "  -c INT      min interval size [%ld]\n", (long)opt.min_occ);
++			fprintf(stderr, "  --top=INT   find only INT longest MEMs of length >=-l per query [all]\n");
++			fprintf(stderr, "  --pm=FILE   with --top, search each query's pseudo-MEMs first (lines NAME, START, END; 0-based,\n");
++			fprintf(stderr, "              END exclusive; in query order, longest first); if they contain fewer than INT\n");
++			fprintf(stderr, "              MEMs of length >=-l, search the whole query for INT longest MEMs of any length\n");
+ 			fprintf(stderr, "  --old-mem   use the original MEM algorithm (for testing)\n");
+ 			fprintf(stderr, "  --gap=NUM   output regions >=NUM that are not covered by MEMs [%d]\n", opt.min_gap_len);
+ 			fprintf(stderr, "  --gap-seq   output uncovered regions\n");
+@@ -579,6 +680,13 @@ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ 		puts("CC\tQH  refCount   score     editDist   cs   strand   nOut   totAln");
+ 		puts("CC");
+ 	}
++	if (fn_pm) {
++		if ((p.pm_fp = fopen(fn_pm, "r")) == 0) {
++			fprintf(stderr, "ERROR: failed to open the pseudo-MEM file '%s'\n", fn_pm);
++			return 1;
++		}
++		pm_next(&p);
++	}
+ 	for (j = o.ind + 1; j < argc; ++j) {
+ 		p.fp = rb3_seq_open(argv[j], is_line);
+ 		if (p.fp == 0) {
+@@ -590,5 +698,13 @@ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ 		rb3_seq_close(p.fp);
+ 	}
+ 	rb3_fmi_free(&p.fmi);
++	if (p.pm_fp) {
++		int left = p.pm_has;
++		if (left)
++			fprintf(stderr, "ERROR: line %ld of the pseudo-MEM file ('%s') matched no query: the file must list the queries in query order\n", (long)p.pm_lineno, p.pm_line);
++		fclose(p.pm_fp);
++		free(p.pm_line);
++		if (left) return 1;
++	}
+ 	return 0;
+ }

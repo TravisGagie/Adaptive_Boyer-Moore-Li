@@ -1,0 +1,1 @@
+reads 581802; no MEM >= 40: 6585 (1.13%); fewer than 10 MEMs >= 40: 16518 (2.84%); median longest 197; median 10th longest 115; reads with no MEM at all 0

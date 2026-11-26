@@ -1,0 +1,53 @@
+== recheck 2026-11-18 12:58:06
+$REFS/c1.top30.zst: zstd -t ok, 17937687 lines
+$REFS/c.mem.zst: zstd -t ok, 87996223 lines
+B.mem.zst: zstd -t ok, 87996223 lines
+reads: 581802
+D1.1.mem: 581802 lines (wc)
+lines read: D1.1.mem 581802, $REFS/c1.top30.zst 17937687
+D1.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2.1.mem: 581802 lines (wc)
+lines read: D2.1.mem 581802, $REFS/c1.top30.zst 17937687
+D2.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+E.1.mem: 581802 lines (wc)
+lines read: E.1.mem 581802, $REFS/c1.top30.zst 17937687
+E.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1.5.mem: 2909010 lines (wc)
+lines read: D1.5.mem 2909010, $REFS/c1.top30.zst 17937687
+D1.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2.5.mem: 2909010 lines (wc)
+lines read: D2.5.mem 2909010, $REFS/c1.top30.zst 17937687
+D2.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+E.5.mem: 2909010 lines (wc)
+lines read: E.5.mem 2909010, $REFS/c1.top30.zst 17937687
+E.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1.10.mem: 5818020 lines (wc)
+lines read: D1.10.mem 5818020, $REFS/c1.top30.zst 17937687
+D1.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2.10.mem: 5818020 lines (wc)
+lines read: D2.10.mem 5818020, $REFS/c1.top30.zst 17937687
+D2.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+E.10.mem: 5818020 lines (wc)
+lines read: E.10.mem 5818020, $REFS/c1.top30.zst 17937687
+E.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1.20.mem: 11636040 lines (wc)
+lines read: D1.20.mem 11636040, $REFS/c1.top30.zst 17937687
+D1.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2.20.mem: 11636040 lines (wc)
+lines read: D2.20.mem 11636040, $REFS/c1.top30.zst 17937687
+D2.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+E.20.mem: 11636040 lines (wc)
+lines read: E.20.mem 11636040, $REFS/c1.top30.zst 17937687
+E.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1.30.mem: 17454060 lines (wc)
+lines read: D1.30.mem 17454060, $REFS/c1.top30.zst 17937687
+D1.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2.30.mem: 17454060 lines (wc)
+lines read: D2.30.mem 17454060, $REFS/c1.top30.zst 17937687
+D2.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+E.30.mem: 17454060 lines (wc)
+lines read: E.30.mem 17454060, $REFS/c1.top30.zst 17937687
+E.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+lines read: B.mem.zst 87996223, $REFS/c.mem.zst 87996223
+B against A: reads with MEMs 575217, MEMs 87996223 / 87996223, reads differing 0 -> SAME
+== recheck done 2026-11-18 13:08:09

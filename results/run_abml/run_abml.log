@@ -1,0 +1,143 @@
+== start 2026-11-17 15:27:32; patch f3fad48f43229cc2
+/dev/nvme0n1p2  228G  188G   29G  87% /
+pm.tsv: 86626626 pseudo-MEMs; whole.tsv: 581802 reads
+== exact D1.1 15:32:06
+COUNT backward_ext 3116047179 forward_ext 116408390 case1 0 case2 0 case3 0 no_pseudo_mem 0
+D1.1 exact (12 threads): 218.65 s wall, 2585.43 s user, peak 952636 KB
+D1.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D2.1 15:36:09
+COUNT backward_ext 3067972997 forward_ext 93974927 case1 0 case2 575217 case3 6585 no_pseudo_mem 0
+D2.1 exact (12 threads): 214.04 s wall, 2526.08 s user, peak 953800 KB
+D2.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact E.1 15:40:05
+COUNT backward_ext 180590888 forward_ext 93492417 case1 573056 case2 2161 case3 6585 no_pseudo_mem 6410
+E.1 exact (12 threads): 33.26 s wall, 252.19 s user, peak 969012 KB
+E.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D1.5 15:41:00
+COUNT backward_ext 5406260611 forward_ext 468821243 case1 0 case2 0 case3 0 no_pseudo_mem 0
+D1.5 exact (12 threads): 394.03 s wall, 4685.31 s user, peak 953540 KB
+D1.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D2.5 15:47:59
+COUNT backward_ext 5065093254 forward_ext 357903036 case1 0 case2 569417 case3 12385 no_pseudo_mem 0
+D2.5 exact (12 threads): 360.57 s wall, 4278.43 s user, peak 954792 KB
+D2.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact E.5 15:54:23
+COUNT backward_ext 549921768 forward_ext 355448349 case1 568598 case2 819 case3 12385 no_pseudo_mem 6410
+E.5 exact (12 threads): 65.58 s wall, 726.78 s user, peak 970392 KB
+E.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D1.10 15:55:53
+COUNT backward_ext 7013623096 forward_ext 824874077 case1 0 case2 0 case3 0 no_pseudo_mem 0
+D1.10 exact (12 threads): 524.57 s wall, 6250.49 s user, peak 954980 KB
+D1.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D2.10 16:05:04
+COUNT backward_ext 6317759870 forward_ext 604848731 case1 0 case2 565284 case3 16518 no_pseudo_mem 0
+D2.10 exact (12 threads): 457.17 s wall, 5431.20 s user, peak 956316 KB
+D2.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact E.10 16:13:07
+COUNT backward_ext 885232839 forward_ext 599980251 case1 564621 case2 663 case3 16518 no_pseudo_mem 6410
+E.10 exact (12 threads): 100.59 s wall, 1148.16 s user, peak 971728 KB
+E.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D1.20 16:15:13
+COUNT backward_ext 9265773404 forward_ext 1418051307 case1 0 case2 0 case3 0 no_pseudo_mem 0
+D1.20 exact (12 threads): 718.60 s wall, 8572.76 s user, peak 957704 KB
+D1.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D2.20 16:27:40
+COUNT backward_ext 7910904140 forward_ext 985010515 case1 0 case2 557634 case3 24168 no_pseudo_mem 0
+D2.20 exact (12 threads): 584.35 s wall, 6953.16 s user, peak 959092 KB
+D2.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact E.20 16:37:54
+COUNT backward_ext 1482380494 forward_ext 975408753 case1 556952 case2 682 case3 24168 no_pseudo_mem 6410
+E.20 exact (12 threads): 160.18 s wall, 1858.29 s user, peak 974712 KB
+E.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D1.30 16:41:02
+COUNT backward_ext 10994557347 forward_ext 1922267145 case1 0 case2 0 case3 0 no_pseudo_mem 0
+D1.30 exact (12 threads): 872.96 s wall, 10419.28 s user, peak 960248 KB
+D1.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact D2.30 16:56:06
+COUNT backward_ext 9065522087 forward_ext 1286942871 case1 0 case2 547941 case3 33861 no_pseudo_mem 0
+D2.30 exact (12 threads): 681.53 s wall, 8109.35 s user, peak 962024 KB
+D2.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== exact E.30 17:08:00
+COUNT backward_ext 2088531502 forward_ext 1272716401 case1 547020 case2 921 case3 33861 no_pseudo_mem 6410
+E.30 exact (12 threads): 216.50 s wall, 2533.62 s user, peak 977604 KB
+E.30.mem t = 30: reads 581802, MEMs 17454060; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+== E scan + conversion, run 1 17:12:08
+E scan run 1: 256.98 s wall, 228.08 s user, peak 267928 KB
+E conversion run 1: 256.98 s wall, 76.34 s user, peak 3212 KB
+pm.tsv run 1 identical
+== E.1 run 1 17:16:29
+E.1 run 1: 166.97 s wall, 162.76 s user, peak 968420 KB
+E.1 run 1: output identical to the checked run
+== D2.1 run 1 17:19:16
+D2.1 run 1: 1647.41 s wall, 1643.20 s user, peak 953460 KB
+D2.1 run 1: output identical to the checked run
+== D1.1 run 1 17:46:44
+D1.1 run 1: 1687.09 s wall, 1683.02 s user, peak 952468 KB
+D1.1 run 1: output identical to the checked run
+== E.5 run 1 18:14:51
+E.5 run 1: 469.05 s wall, 464.48 s user, peak 968444 KB
+E.5 run 1: output identical to the checked run
+== D2.5 run 1 18:22:40
+D2.5 run 1: 2760.20 s wall, 2755.99 s user, peak 956888 KB
+D2.5 run 1: output identical to the checked run
+== D1.5 run 1 19:08:40
+D1.5 run 1: 3021.49 s wall, 3017.12 s user, peak 962024 KB
+D1.5 run 1: output identical to the checked run
+== E.10 run 1 19:59:02
+E.10 run 1: 741.34 s wall, 736.98 s user, peak 968404 KB
+E.10 run 1: output identical to the checked run
+== D2.10 run 1 20:11:24
+D2.10 run 1: 3495.26 s wall, 3490.91 s user, peak 960480 KB
+D2.10 run 1: output identical to the checked run
+== D1.10 run 1 21:09:39
+D1.10 run 1: 4020.37 s wall, 4016.14 s user, peak 956944 KB
+D1.10 run 1: output identical to the checked run
+== E.20 run 1 22:16:40
+E.20 run 1: 1201.37 s wall, 1196.90 s user, peak 975832 KB
+E.20 run 1: output identical to the checked run
+== D2.20 run 1 22:36:42
+D2.20 run 1: 4477.45 s wall, 4472.97 s user, peak 968024 KB
+D2.20 run 1: output identical to the checked run
+== D1.20 run 1 23:51:20
+D1.20 run 1: 5488.70 s wall, 5484.39 s user, peak 962144 KB
+D1.20 run 1: output identical to the checked run
+== E.30 run 1 01:22:49
+E.30 run 1: 1638.18 s wall, 1633.56 s user, peak 978456 KB
+E.30 run 1: output identical to the checked run
+== D2.30 run 1 01:50:08
+D2.30 run 1: 5212.92 s wall, 5208.31 s user, peak 975032 KB
+D2.30 run 1: output identical to the checked run
+== D1.30 run 1 03:17:02
+D1.30 run 1: 6669.17 s wall, 6664.71 s user, peak 967144 KB
+D1.30 run 1: output identical to the checked run
+== E scan + conversion, run 2 05:08:12
+E scan run 2: 242.53 s wall, 228.01 s user, peak 267984 KB
+E conversion run 2: 242.53 s wall, 59.18 s user, peak 3048 KB
+pm.tsv run 2 identical
+== E.10 run 2 05:12:16
+E.10 run 2: 741.42 s wall, 736.98 s user, peak 968364 KB
+E.10 run 2: output identical to the checked run
+== D2.10 run 2 05:24:38
+D2.10 run 2: 3495.01 s wall, 3490.70 s user, peak 960616 KB
+D2.10 run 2: output identical to the checked run
+== D1.10 run 2 06:22:53
+D1.10 run 2: 4017.07 s wall, 4012.95 s user, peak 956920 KB
+D1.10 run 2: output identical to the checked run
+== E scan + conversion, run 3 07:29:51
+E scan run 3: 248.88 s wall, 227.48 s user, peak 267980 KB
+E conversion run 3: 248.88 s wall, 66.96 s user, peak 3224 KB
+pm.tsv run 3 identical
+== E.10 run 3 07:34:02
+E.10 run 3: 740.94 s wall, 736.40 s user, peak 968416 KB
+E.10 run 3: output identical to the checked run
+== D2.10 run 3 07:46:23
+D2.10 run 3: 3520.56 s wall, 3516.26 s user, peak 960452 KB
+D2.10 run 3: output identical to the checked run
+== D1.10 run 3 08:45:04
+D1.10 run 3: 4013.27 s wall, 4009.17 s user, peak 956964 KB
+D1.10 run 3: output identical to the checked run
+== B 09:51:57
+B scan: 236.44 s wall, 225.55 s user, peak 268020 KB
+-rw-rw-r-- 1 user user 8902058090 Nov 18 09:55 B.fa
+B mem -l 40: 3103.91 s wall, 3098.03 s user, peak 1632108 KB
+B against A: reads with MEMs 575217, MEMs 87996223 / 87996223, reads differing 0 -> SAME

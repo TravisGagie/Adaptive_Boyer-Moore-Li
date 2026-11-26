@@ -1,0 +1,11 @@
+== start 2026-11-18 13:38:50; 3.10-r285-dirty
+/dev/nvme0n1p2  228G  203G   14G  94% /
+== fb (--old-mem -l 40) 13:38:50
+fb mem --old-mem -l 40: 28909.36 s wall, 28904.74 s user, peak 1045976 KB
+lines read: fb.mem.zst 87996223, $REFS/c.mem.zst 87996223
+fb.mem.zst against A: reads with MEMs 575217, MEMs 87996223 / 87996223, reads differing 0 -> SAME
+== bml (-l 40) 21:42:15
+bml mem -l 40: 6953.13 s wall, 6948.45 s user, peak 1045928 KB
+lines read: bml.mem.zst 87996223, $REFS/c.mem.zst 87996223
+bml.mem.zst against A: reads with MEMs 575217, MEMs 87996223 / 87996223, reads differing 0 -> SAME
+== done 2026-11-18 23:39:45

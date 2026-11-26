@@ -1,0 +1,76 @@
+diff --git a/src/kebab.cpp b/src/kebab.cpp
+index 86a346f..3e8d382 100644
+--- a/src/kebab.cpp
++++ b/src/kebab.cpp
+@@ -266,6 +266,8 @@ struct ScanParams {
+     uint16_t top_t = DEFAULT_TOP_T;
+     bool sort_fragments = DEFAULT_SORT_FRAGMENTS;
+     bool remove_overlaps = DEFAULT_REMOVE_OVERLAPS;
++    bool endpoints = false;
++    bool binary_endpoints = false;
+     bool prefetch = DEFAULT_PREFETCH;
+     uint16_t threads = DEFAULT_SCAN_THREADS;
+ 
+@@ -290,6 +292,12 @@ struct ScanParams {
+             prefetch = false;
+             threads = (threads_set) ? threads : omp_get_max_threads();
+         }
++        if (binary_endpoints) {
++            // records carry no read names: they must come in read order and longest first
++            if (endpoints) error_exit("--binary-endpoints and --endpoints are exclusive");
++            if (!sort_fragments) error_exit("--binary-endpoints requires sorting fragments (-s/--sort)");
++            if (threads != 1) error_exit("--binary-endpoints requires one thread (-t 1), to keep the reads in order");
++        }
+         if (top_t) {
+             if (!sort_fragments) {
+                 note("top-t filtering requires sorting fragments (-s/--sort), enabling automatically...");
+@@ -325,6 +333,18 @@ void filter_reads(const ScanParams& params, std::ifstream& index_stream) {
+     }
+     setvbuf(out, nullptr, _IOFBF, buffer_size);
+ 
++    // --binary-endpoints, little-endian: "KBPM", uint32 1, then for every read, in read order, uint32 n and
++    // n pairs of uint32 (START, END), 0-based, END exclusive, longest first
++    auto put_u32 = [&](uint64_t v) {
++        if (v > UINT32_MAX) error_exit("--binary-endpoints: a value does not fit in 32 bits");
++        unsigned char b[4] = { (unsigned char)v, (unsigned char)(v >> 8), (unsigned char)(v >> 16), (unsigned char)(v >> 24) };
++        fwrite(b, 1, 4, out);
++    };
++    if (params.binary_endpoints) {
++        fwrite("KBPM", 1, 4, out);
++        put_u32(1);
++    }
++
+     auto filter_read_step = [&](const SeqInfo& seq_info) {
+         thread_local static std::vector<kebab::Fragment> fragments;
+ 
+@@ -338,8 +358,21 @@ void filter_reads(const ScanParams& params, std::ifstream& index_stream) {
+         #pragma omp critical(write_fragments)
+         {
+             size_t frags_to_write = (params.top_t) ? std::min(static_cast<size_t>(params.top_t), fragments.size()) : fragments.size();
++            if (params.binary_endpoints) {
++                put_u32(frags_to_write); // a record for every read, n = 0 included
++                for (size_t i = 0; i < frags_to_write; ++i) {
++                    put_u32(fragments[i].start);
++                    put_u32(fragments[i].start + fragments[i].length);
++                }
++                frags_to_write = 0;
++            }
+             for (size_t i = 0; i < frags_to_write; ++i) {
+                 const auto& fragment = fragments[i];
++                if (params.endpoints) {
++                    // endpoints only, 0-based, end exclusive: NAME<tab>START<tab>END
++                    fprintf(out, "%s\t%zu\t%zu\n", seq_info.seq_name, fragment.start, fragment.start + fragment.length);
++                    continue;
++                }
+                 // use 1-based inclusive
+                 fprintf(out, ">%s:%zu-%zu\n", seq_info.seq_name, fragment.start + 1, fragment.start + fragment.length);
+                 fwrite(seq_info.seq_content + fragment.start, 1, fragment.length, out);
+@@ -427,6 +460,8 @@ int main(int argc, char** argv) {
+         ->check(CLI::PositiveNumber);
+     scan->add_flag("-s,--sort", scan_params.sort_fragments, "Sort fragments by length");
+     scan->add_flag("-r,--remove-overlaps", scan_params.remove_overlaps, "Merge overlapping fragments");
++    scan->add_flag("--endpoints", scan_params.endpoints, "Write NAME<tab>START<tab>END per fragment (0-based, end exclusive), no sequences");
++    scan->add_flag("--binary-endpoints", scan_params.binary_endpoints, "Write binary endpoints for ropebwt3 mem --pm-bin (KBPM v1; needs -s and -t 1)");
+     scan->add_option("-t,--threads", scan_params.threads, "Number of threads to use")
+         ->default_val(scan_params.threads)
+         ->check(CLI::PositiveNumber);

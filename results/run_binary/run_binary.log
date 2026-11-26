@@ -1,0 +1,66 @@
+== start 2026-11-19 11:17:45; ropebwt3 patch f6c2edcb5163de78; kebab patch a78274deac4c4b82
+-- 1. kebab scan: default and --endpoints output unchanged
+real: default output identical, sha256 9c1649e12f08551282d558022f5711a495548179918967f7eb8abb48344f8fb3
+sim: default output identical, sha256 f664958ce7e71bc4dacd189fa0278cfc98711d9fbcc24d913c74cbde807b9a16
+real: --endpoints output identical to run_abml.sh's pm.tsv (2580792818 bytes, 86626626 lines)
+sim: --endpoints output identical to pm.tsv
+-- 2. --binary-endpoints against pm_to_bin.py
+real: binary output identical to pm_to_bin.py's, 695340224 bytes
+sim: binary output identical to pm_to_bin.py's, 87198284 bytes
+-- 3. ropebwt3 --pm-bin against run_abml.sh's E outputs (12 threads)
+t = 1: --pm-bin output identical to run_abml.sh's E.1.mem (sha256 a2ed6d9ab70113a73d15fcf4b3000f4dcebdb820cb32aa48356c411ac3b11381)
+t = 5: --pm-bin output identical to run_abml.sh's E.5.mem (sha256 01b5f888857eea16c513410fbd789f484b46230d98094f8d1de8911e63c30ed7)
+t = 10: --pm-bin output identical to run_abml.sh's E.10.mem (sha256 fad6eaf4d85d353a7c8542c54c3594a3e691d7240a3668b806ab3c14b1d7f35f)
+t = 20: --pm-bin output identical to run_abml.sh's E.20.mem (sha256 e058a6d4c09c340576a8e704f1b85b20ac74e31ad75a824b53bc433c5f7f4092)
+t = 30: --pm-bin output identical to run_abml.sh's E.30.mem (sha256 ed9709eff7914f18d443bde99b981aff28eefbdc2062d1e3ba34b81bad63641d)
+sim: --pm-bin --interval output identical to ../kebab_sim's E.tsv
+-- timings
+binary scan run 1: 218.95 s wall, 213.10 s user, 5.50 s system, peak 267884 KB
+scan run 1: output identical to the checked pm.bin
+binary scan run 2: 217.58 s wall, 212.12 s user, 4.99 s system, peak 267860 KB
+scan run 2: output identical to the checked pm.bin
+binary scan run 3: 218.45 s wall, 213.16 s user, 5.01 s system, peak 267796 KB
+scan run 3: output identical to the checked pm.bin
+== round 1 11:56:54
+bin t=1 r1: 162.80 s wall, 158.35 s user, 4.06 s system, peak 965048 KB
+bin t=1 r1: output identical to run_abml.sh's
+txt t=1 r1: 168.22 s wall, 163.61 s user, 4.19 s system, peak 968580 KB
+txt t=1 r1: output identical to run_abml.sh's
+bin t=10 r1: 737.39 s wall, 732.82 s user, 4.25 s system, peak 964992 KB
+bin t=10 r1: output identical to run_abml.sh's
+txt t=10 r1: 741.98 s wall, 737.31 s user, 4.22 s system, peak 968528 KB
+txt t=10 r1: output identical to run_abml.sh's
+== round 2 12:27:06
+bin t=1 r2: 163.14 s wall, 158.64 s user, 4.12 s system, peak 965204 KB
+bin t=1 r2: output identical to run_abml.sh's
+txt t=1 r2: 168.06 s wall, 163.47 s user, 4.24 s system, peak 968584 KB
+txt t=1 r2: output identical to run_abml.sh's
+bin t=10 r2: 737.79 s wall, 733.23 s user, 4.17 s system, peak 964912 KB
+bin t=10 r2: output identical to run_abml.sh's
+txt t=10 r2: 742.56 s wall, 737.81 s user, 4.31 s system, peak 975640 KB
+txt t=10 r2: output identical to run_abml.sh's
+== round 3 12:57:20
+bin t=1 r3: 163.33 s wall, 158.81 s user, 4.11 s system, peak 965204 KB
+bin t=1 r3: output identical to run_abml.sh's
+txt t=1 r3: 167.89 s wall, 163.41 s user, 4.12 s system, peak 968600 KB
+txt t=1 r3: output identical to run_abml.sh's
+bin t=10 r3: 737.11 s wall, 732.55 s user, 4.15 s system, peak 964972 KB
+bin t=10 r3: output identical to run_abml.sh's
+txt t=10 r3: 742.04 s wall, 737.23 s user, 4.37 s system, peak 968596 KB
+txt t=10 r3: output identical to run_abml.sh's
+bin t=5 r1: 465.36 s wall, 460.78 s user, 4.19 s system, peak 965340 KB
+bin t=5 r1: output identical to run_abml.sh's
+bin t=20 r1: 1197.05 s wall, 1192.34 s user, 4.30 s system, peak 968156 KB
+bin t=20 r1: output identical to run_abml.sh's
+bin t=30 r1: 1635.85 s wall, 1630.91 s user, 4.53 s system, peak 977280 KB
+bin t=30 r1: output identical to run_abml.sh's
+== done 2026-11-19 14:22:35
+== start 2026-11-19 14:23:59; ropebwt3 patch f6c2edcb5163de78; kebab patch a78274deac4c4b82
+-- timings
+text --endpoints scan run 1: 228.16 s wall, 221.32 s user, 6.48 s system, peak 267864 KB
+text scan run 1: output identical to the checked pm.tsv
+text --endpoints scan run 2: 226.81 s wall, 219.83 s user, 6.63 s system, peak 267908 KB
+text scan run 2: output identical to the checked pm.tsv
+text --endpoints scan run 3: 227.63 s wall, 220.82 s user, 6.38 s system, peak 267932 KB
+text scan run 3: output identical to the checked pm.tsv
+== done 2026-11-19 14:35:33
