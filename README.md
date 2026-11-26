@@ -116,32 +116,36 @@ internal NVMe disk. Every timed run used one thread, pinned to one CPU, in an 11
 
 **The table** (seconds, one thread; τ is the number of longest MEMs wanted, t in the scripts):
 
-| method | τ = 1 | 5 | 10 | 20 | peak (MiB) |
-|---|---:|---:|---:|---:|---:|
-| forward–backward | 28,909 | | | | 1,021 |
-| BML | 6,953 | | | | 1,021 |
-| KeBaB + BML | 3,340 | | | | 1,594 |
-| adaptive BML from L = 1 | 1,687 | 3,021 | 4,017 | 5,489 | 940 |
-| adaptive BML from L = 40 | 1,647 | 2,760 | 3,495 | 4,477 | 945 |
-| KeBaB + adaptive BML from L = 40 | 382 | 684 | 956 | 1,416 | 945 |
+| method | τ = 1 | 5 | 10 | 20 | peak memory (GB) | ropebwt3 | KeBaB |
+|---|---:|---:|---:|---:|---:|---|---|
+| forward–backward | 28,909 | | | | 1.071 | unmodified, `mem --old-mem -l 40` | — |
+| BML | 6,953 | | | | 1.071 | unmodified, `mem -l 40` | — |
+| KeBaB + BML | 3,340 | | | | 1.671 | unmodified, `mem -l 40` on the pseudo-MEMs | unmodified, `scan -l 40 -s` (FASTA to disk) |
+| adaptive BML from L = 1 | 1,687 | 3,021 | 4,017 | 5,489 | 0.985 | `ropebwt3-top-v1.patch`, `--top=τ -l 1` | — |
+| adaptive BML from L = 40 | 1,647 | 2,760 | 3,495 | 4,477 | 0.991 | `ropebwt3-top-v1.patch`, `--top=τ -l 40 --pm` (whole reads) | — |
+| KeBaB + adaptive BML from L = 40 | 382 | 684 | 956 | 1,416 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 40 --pm --pm-bin` | `kebab-binary-endpoints.patch`, `scan -l 40 -s -t 1 --binary-endpoints` |
+
+**Units:** GB are 10^9 bytes. `/usr/bin/time` reports peaks in KiB, so a peak in GB is KiB × 1,024 / 10^9.
+`scripts/table.py` prints the peaks to four places: 1.0711, 1.0710, 1.6713, 0.9852, 0.9913, 0.9914.
 
 How the numbers are made up:
 - **One time for all τ:** forward–backward, BML and KeBaB + BML find all MEMs of length ≥ 40, whatever τ is.
 - **Medians:** at τ = 10, and for the KeBaB scan, the times are medians of three runs; the others are single runs.
 - **KeBaB + BML** is the scan to disk (236 s) plus ropebwt3 (3,104 s).
-- **KeBaB + adaptive BML** is the binary scan (218.45 s, the median of three, peak 262 MiB) plus ropebwt3 with
+- **KeBaB + adaptive BML** is the binary scan (218.45 s, the median of three, peak 0.274 GB) plus ropebwt3 with
   `--pm-bin`.
 - **The peak** is the largest over a row's runs at τ = 1 to 20; for the KeBaB rows, it is that of the ropebwt3 step.
-- **Disk:** the ropebwt3 index is 769,505,608 bytes and KeBaB's filter 268,435,496 bytes (`results/indexes/`).
+- **Disk:** the ropebwt3 index is 769,505,608 bytes (0.770 GB) and KeBaB's filter 268,435,496 bytes (0.268 GB),
+  1.038 GB together (`results/indexes/`).
 
 **Why KeBaB + BML peaks higher:** ropebwt3 reads its queries in batches of 100 million bases (`-K`), and holds one
 batch while it reads the next.
 - **Whole reads:** a batch is about 5,000 reads.
 - **Pseudo-MEMs:** at 71 bases each, a batch is about 1.4 million queries, each with its own copies of name and
   sequence and its own result record.
-- **Measured** on the 3.0 million pseudo-MEMs of the first 20,000 reads (unmodified `mem -l 40`): the peak is 1,425
-  MiB with the default batch and 817 MiB with `-K 10m`, in the same time (222 and 220 s). On those 20,000 whole reads,
-  the peak is 1,008 MiB.
+- **Measured** on the 3.0 million pseudo-MEMs of the first 20,000 reads (unmodified `mem -l 40`): the peak is 1.495
+  GB with the default batch and 0.857 GB with `-K 10m`, in the same time (222 and 220 s). On those 20,000 whole reads,
+  the peak is 1.057 GB.
 - With `--pm`, the reads are searched whole, and the pseudo-MEMs are only pairs of integers.
 
 **Reads with fewer than τ MEMs of length ≥ 40** are the reads where `--pm` searches the whole read: 6,585 / 12,385 /
@@ -168,8 +172,13 @@ None of the data is included.
   - These are the RefSeq sequences of every strain of the seven bacterial species of the Zymo community: *Bacillus
     subtilis*, *Enterococcus faecalis*, *Escherichia coli*, *Listeria monocytogenes*, *Pseudomonas aeruginosa*,
     *Salmonella enterica* and *Staphylococcus aureus*.
-  - This is the 7-species pangenome of SPUMONI 2, which counts it as 5,867 genomes.
-  - The files hold 14,280 sequences (NC_ and NZ_ accessions): 5,871 chromosomes and 8,409 plasmids.
+  - This is the 7-species pangenome of SPUMONI 2, which reports it as 5,867 genomes.
+  - The files hold 14,280 sequences (NC_ and NZ_ accessions): 8,409 named plasmids and 5,871 others.
+  - The 5,871 are not all whole genomes. By their FASTA headers:
+    - 10 are second pieces or extra elements: 5 further chromosome contigs of multi-contig assemblies, 4
+      "extrachromosomal" records and one "chromosome: 2";
+    - that leaves at most 5,861 genomes.
+  - The headers don't name the assemblies, so the files alone don't give 5,867. That count is SPUMONI 2's.
   - They were concatenated in the order above, one gzipped FASTA per species.
   - SPUMONI 2's genome download script, which selects the latest RefSeq complete genomes, is in
     https://github.com/oma219/spumoni-experiments (`src/download_genomes.py`).
