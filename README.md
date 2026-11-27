@@ -172,13 +172,13 @@ None of the data is included.
   - These are the RefSeq sequences of every strain of the seven bacterial species of the Zymo community: *Bacillus
     subtilis*, *Enterococcus faecalis*, *Escherichia coli*, *Listeria monocytogenes*, *Pseudomonas aeruginosa*,
     *Salmonella enterica* and *Staphylococcus aureus*.
-  - This is the 7-species pangenome of SPUMONI 2, which reports it as 5,867 genomes.
+  - This is the 7-species pangenome of SPUMONI 2. Brown et al. (KeBaB, arXiv:2502.20338) report it as 5,867 genomes.
   - The files hold 14,280 sequences (NC_ and NZ_ accessions): 8,409 named plasmids and 5,871 others.
   - The 5,871 are not all whole genomes. By their FASTA headers:
     - 10 are second pieces or extra elements: 5 further chromosome contigs of multi-contig assemblies, 4
       "extrachromosomal" records and one "chromosome: 2";
     - that leaves at most 5,861 genomes.
-  - The headers don't name the assemblies, so the files alone don't give 5,867. That count is SPUMONI 2's.
+  - The headers don't name the assemblies, so the files alone don't give 5,867. That count is Brown et al.'s.
   - They were concatenated in the order above, one gzipped FASTA per species.
   - SPUMONI 2's genome download script, which selects the latest RefSeq complete genomes, is in
     https://github.com/oma219/spumoni-experiments (`src/download_genomes.py`).
