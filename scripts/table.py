@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The note's table from the logs in results/ (one thread; wall seconds; peak resident memory).
    python3 scripts/table.py [results]   -> prints results/table.md's contents
-Rows: forward-backward (run_fb_bml, a single run); every other row from retime.sh (results/retime/times.tsv), with
-the final patches: BML, KeBaB + BML (scan + mem -l 40), adaptive BML from L = 1 and from L = 40, KeBaB + adaptive BML
-from L = 40 (binary scan + mem --pm-bin).  Each cell is the median over the row's runs (10 for KeBaB + adaptive BML,
+Rows: forward-backward (run_fb_bml, a single run); BML and KeBaB + BML (scan + mem -l 40) from retime_base.sh, with
+unmodified ropebwt3 and KeBaB (results/retime_base/times.tsv); adaptive BML from L = 1 and from L = 40, and KeBaB +
+adaptive BML from L = 40 (binary scan + mem --pm-bin), from retime.sh, with the final patches (results/retime/times.tsv).  Each cell is the median over the row's runs (10 for KeBaB + adaptive BML,
 3 for the others); for the KeBaB rows, a run's time is its scan plus its ropebwt3 step.  Peak memory is the largest of a row's
 runs (of its ropebwt3 step for the KeBaB rows: the scan's is smaller).  Units: decimal, GB = 10^9 bytes; /usr/bin/time's
 %M is in KiB (1,024 bytes).  Disk: the sizes in results/indexes/sizes.tsv, in bytes."""
@@ -22,9 +22,11 @@ fb = timeline(f'{D}/run_fb_bml/fb.err')
 rows.append(('forward-backward (mem --old-mem -l 40)', [fb[1]] * 4, fb[2]))
 # Every other row: results/retime/times.tsv (retime.sh): row, tau, run, wall_s, peak_KB, step
 W, P = {}, {}
-for l in list(open(f'{D}/retime/times.tsv'))[1:]:
-    row, t, r, w, p, st = l.split()
-    W.setdefault((row, t, st), {})[int(r)] = float(w); P.setdefault((row, st), []).append(int(p) * 1024 / 1e9)
+for f, keep in (('retime_base', ('BML', 'KB')), ('retime', ('D1', 'D2', 'KA'))):
+    for l in list(open(f'{D}/{f}/times.tsv'))[1:]:
+        row, t, r, w, p, st = l.split()
+        if row in keep:
+            W.setdefault((row, t, st), {})[int(r)] = float(w); P.setdefault((row, st), []).append(int(p) * 1024 / 1e9)
 def cells(row, scan):   # per tau: median over runs of (scan + ropebwt3) for the KeBaB rows
     w = []
     for t in TS:

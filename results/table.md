@@ -1,8 +1,8 @@
 | method | tau = 1 (s) | 5 | 10 | 20 | peak memory (GB, 10^9 bytes) |
 |---|---:|---:|---:|---:|---:|
 | forward-backward (mem --old-mem -l 40) | 28,909 | 28,909 | 28,909 | 28,909 | 1.0711 |
-| BML (mem -l 40), 3 runs | 6,963 | 6,963 | 6,963 | 6,963 | 1.0711 |
-| KeBaB + BML (scan + mem -l 40), 3 runs | 3,340 | 3,340 | 3,340 | 3,340 | 1.7094 |
+| BML (mem -l 40), 3 runs | 6,943 | 6,943 | 6,943 | 6,943 | 1.0712 |
+| KeBaB + BML (scan + mem -l 40), 3 runs | 3,330 | 3,330 | 3,330 | 3,330 | 1.6715 |
 | adaptive BML from L = 1, 3 runs | 1,685 | 3,014 | 4,011 | 5,493 | 0.9853 |
 | adaptive BML from L = 40, 3 runs | 1,645 | 2,759 | 3,499 | 4,469 | 0.9914 |
 | KeBaB + adaptive BML from L = 40 (binary scan + mem --pm-bin), 10 runs | 383 | 684 | 957 | 1,419 | 0.9914 |
