@@ -12,7 +12,7 @@ Nothing here is ropebwt3's or KeBaB's own source: only patches against named com
 | path | what |
 |---|---|
 | `patches/ropebwt3-top.patch` | the patch to ropebwt3 3.10-r285 (commit `b408339`), with the options below |
-| `patches/ropebwt3-top-v1.patch` | its first version: `--top` and `--pm` only (the adaptive BML rows were timed with it) |
+| `patches/ropebwt3-top-v1.patch` | its first version: `--top` and `--pm` only (the adaptive BML rows' first timings used it) |
 | `patches/ropebwt3-top-v1-count.patch` | the first version with counters of extensions and cases on stderr (exactness runs only) |
 | `patches/kebab-binary-endpoints.patch` | the patch to KeBaB (commit `4bed76f`): `scan --endpoints` and `scan --binary-endpoints` |
 | `tests/test_gen.py`, `tests/test_check.py` | the brute-force test of `ropebwt3-top.patch` |
@@ -112,28 +112,36 @@ internal NVMe disk. Every timed run used one thread, pinned to one CPU, in an 11
      conversion of the text endpoints;
    - it checks that ropebwt3's output with `--pm-bin` is byte-identical to the text version's checked output;
    - then it times both.
-6. `python3 scripts/table.py` prints the table from the logs in `results/` (`results/table.md`).
+6. `scripts/retime.sh` re-times every row but forward–backward with the final patches, the rows interleaved:
+   - ropebwt3 with `ropebwt3-top.patch` for every row (BML and KeBaB + BML without `--top`, which is the unmodified
+     `mem`), KeBaB with `kebab-binary-endpoints.patch`;
+   - first, every output is checked: KeBaB + adaptive BML's and BML's and KeBaB + BML's are byte-identical to the
+     earlier timed runs', and adaptive BML's from L = 1 and L = 40 pass `check_top.py` again;
+   - then ten runs of KeBaB + adaptive BML and three of each other row, each output byte-identical to its check's
+     (`results/retime/`, times in `times.tsv`).
+7. `python3 scripts/table.py` prints the table from the logs in `results/` (`results/table.md`).
 
 **The table** (seconds, one thread; τ is the number of longest MEMs wanted, t in the scripts):
 
 | method | τ = 1 | 5 | 10 | 20 | peak memory (GB) | ropebwt3 | KeBaB |
 |---|---:|---:|---:|---:|---:|---|---|
 | forward–backward | 28,909 | | | | 1.071 | unmodified, `mem --old-mem -l 40` | — |
-| BML | 6,953 | | | | 1.071 | unmodified, `mem -l 40` | — |
-| KeBaB + BML | 3,340 | | | | 1.671 | unmodified, `mem -l 40` on the pseudo-MEMs | unmodified, `scan -l 40 -s` (FASTA to disk) |
-| adaptive BML from L = 1 | 1,687 | 3,021 | 4,017 | 5,489 | 0.985 | `ropebwt3-top-v1.patch`, `--top=τ -l 1` | — |
-| adaptive BML from L = 40 | 1,647 | 2,760 | 3,495 | 4,477 | 0.991 | `ropebwt3-top-v1.patch`, `--top=τ -l 40 --pm` (whole reads) | — |
-| KeBaB + adaptive BML from L = 40 | 382 | 684 | 956 | 1,416 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 40 --pm --pm-bin` | `kebab-binary-endpoints.patch`, `scan -l 40 -s -t 1 --binary-endpoints` |
+| BML | 6,963 | | | | 1.071 | `ropebwt3-top.patch`, `mem -l 40` | — |
+| KeBaB + BML | 3,340 | | | | 1.709 | `ropebwt3-top.patch`, `mem -l 40` on the pseudo-MEMs | `kebab-binary-endpoints.patch`, `scan -l 40 -s` (FASTA to disk) |
+| adaptive BML from L = 1 | 1,685 | 3,014 | 4,011 | 5,493 | 0.985 | `ropebwt3-top.patch`, `--top=τ -l 1` | — |
+| adaptive BML from L = 40 | 1,645 | 2,759 | 3,499 | 4,469 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 40 --pm` (whole reads) | — |
+| KeBaB + adaptive BML from L = 40 | 383 | 684 | 957 | 1,419 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 40 --pm --pm-bin` | `kebab-binary-endpoints.patch`, `scan -l 40 -s -t 1 --binary-endpoints` |
 
 **Units:** GB are 10^9 bytes. `/usr/bin/time` reports peaks in KiB, so a peak in GB is KiB × 1,024 / 10^9.
-`scripts/table.py` prints the peaks to four places: 1.0711, 1.0710, 1.6713, 0.9852, 0.9913, 0.9914.
+`scripts/table.py` prints the peaks to four places: 1.0711, 1.0711, 1.7094, 0.9853, 0.9914, 0.9914.
 
 How the numbers are made up:
 - **One time for all τ:** forward–backward, BML and KeBaB + BML find all MEMs of length ≥ 40, whatever τ is.
-- **Medians:** at τ = 10, and for the KeBaB scan, the times are medians of three runs; the others are single runs.
-- **KeBaB + BML** is the scan to disk (236 s) plus ropebwt3 (3,104 s).
-- **KeBaB + adaptive BML** is the binary scan (218.45 s, the median of three, peak 0.274 GB) plus ropebwt3 with
-  `--pm-bin`.
+- **Medians:** every time is a median, of ten runs for KeBaB + adaptive BML and of three for the other rows;
+  forward–backward is a single run.
+- **KeBaB + BML** is the scan to disk plus ropebwt3, per run (medians 234 s and 3,103 s).
+- **KeBaB + adaptive BML** is the binary scan plus ropebwt3 with `--pm-bin`, per run (the scan's median 219.65 s,
+  of ten; peak 0.274 GB).
 - **The peak** is the largest over a row's runs at τ = 1 to 20; for the KeBaB rows, it is that of the ropebwt3 step.
 - **Disk:** the ropebwt3 index is 769,505,608 bytes (0.770 GB) and KeBaB's filter 268,435,496 bytes (0.268 GB),
   1.038 GB together (`results/indexes/`).
@@ -147,6 +155,8 @@ batch while it reads the next.
   GB with the default batch and 0.857 GB with `-K 10m`, in the same time (222 and 220 s). On those 20,000 whole reads,
   the peak is 1.057 GB.
 - With `--pm`, the reads are searched whole, and the pseudo-MEMs are only pairs of integers.
+- **The patched ropebwt3** peaks 2.3% higher on the pseudo-MEMs than the unmodified one (1.709 against 1.671 GB),
+  with the same output and time; on whole reads, BML peaks the same with both (1.071 GB).
 
 **Reads with fewer than τ MEMs of length ≥ 40** are the reads where `--pm` searches the whole read: 6,585 / 12,385 /
 16,518 / 24,168 at τ = 1 / 5 / 10 / 20. Of them, 6,410 have no pseudo-MEM at all. These are the `case3` counts of

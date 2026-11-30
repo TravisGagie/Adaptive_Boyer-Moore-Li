@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The note's table from the logs in results/ (one thread; wall seconds; peak resident memory).
    python3 scripts/table.py [results]   -> prints results/table.md's contents
-Rows: forward-backward and BML (run_fb_bml), KeBaB + BML (run_abml, B: scan + mem -l 40), adaptive BML from L = 1 and
-from L = 40 (run_abml, D1 and D2), KeBaB + adaptive BML from L = 40 (run_binary: the binary scan's median plus ropebwt3
---pm-bin, the median of 3 rounds at t = 1 and 10, one run at t = 5 and 20).  Peak memory is the largest of a row's
+Rows: forward-backward (run_fb_bml, a single run); every other row from retime.sh (results/retime/times.tsv), with
+the final patches: BML, KeBaB + BML (scan + mem -l 40), adaptive BML from L = 1 and from L = 40, KeBaB + adaptive BML
+from L = 40 (binary scan + mem --pm-bin).  Each cell is the median over the row's runs (10 for KeBaB + adaptive BML,
+3 for the others); for the KeBaB rows, a run's time is its scan plus its ropebwt3 step.  Peak memory is the largest of a row's
 runs (of its ropebwt3 step for the KeBaB rows: the scan's is smaller).  Units: decimal, GB = 10^9 bytes; /usr/bin/time's
 %M is in KiB (1,024 bytes).  Disk: the sizes in results/indexes/sizes.tsv, in bytes."""
 import re, sys, os, glob, statistics
@@ -17,29 +18,31 @@ def timeline(f):
 med = statistics.median
 TS = [1, 5, 10, 20]
 rows = []
-fb, bml = timeline(f'{D}/run_fb_bml/fb.err'), timeline(f'{D}/run_fb_bml/bml.err')
+fb = timeline(f'{D}/run_fb_bml/fb.err')
 rows.append(('forward-backward (mem --old-mem -l 40)', [fb[1]] * 4, fb[2]))
-rows.append(('BML (mem -l 40)', [bml[1]] * 4, bml[2]))
-bs, bm = timeline(f'{D}/run_abml/B.scan.err'), timeline(f'{D}/run_abml/B.mem.err')
-rows.append(('KeBaB + BML (scan + mem -l 40)', [bs[1] + bm[1]] * 4, bm[2]))
-for x, name in (('D1', 'adaptive BML from L = 1'), ('D2', 'adaptive BML from L = 40')):
-    w, p = [], []
+# Every other row: results/retime/times.tsv (retime.sh): row, tau, run, wall_s, peak_KB, step
+W, P = {}, {}
+for l in list(open(f'{D}/retime/times.tsv'))[1:]:
+    row, t, r, w, p, st = l.split()
+    W.setdefault((row, t, st), {})[int(r)] = float(w); P.setdefault((row, st), []).append(int(p) * 1024 / 1e9)
+def cells(row, scan):   # per tau: median over runs of (scan + ropebwt3) for the KeBaB rows
+    w = []
     for t in TS:
-        runs = [timeline(f) for f in sorted(glob.glob(f'{D}/run_abml/{x}.{t}.r*.err'))]
-        w.append(med(r[1] for r in runs)); p += [r[2] for r in runs]
-    rows.append((name, w, max(p)))
-scan = [timeline(f) for f in sorted(glob.glob(f'{D}/run_binary/scan.r*.err'))]
-sm = med(r[1] for r in scan)
-w, p = [], []
-for t in TS:
-    runs = [timeline(f) for f in sorted(glob.glob(f'{D}/run_binary/bin.{t}.r*.err'))]
-    w.append(sm + med(r[1] for r in runs)); p += [r[2] for r in runs]
-rows.append(('KeBaB + adaptive BML from L = 40 (binary scan + mem --pm-bin)', w, max(p)))
+        m = W.get((row, str(t), 'mem')) or W[(row, '-', 'mem')]
+        s = W[(row, '-', 'scan')] if scan else {}
+        w.append(med(m[r] + s.get(r, 0) for r in m))
+    return w, max(P[(row, 'mem')]), len(m)
+for row, name, scan in (('BML', 'BML (mem -l 40)', 0), ('KB', 'KeBaB + BML (scan + mem -l 40)', 1),
+                        ('D1', 'adaptive BML from L = 1', 0), ('D2', 'adaptive BML from L = 40', 0),
+                        ('KA', 'KeBaB + adaptive BML from L = 40 (binary scan + mem --pm-bin)', 1)):
+    w, p, n = cells(row, scan); rows.append((f'{name}, {n} runs', w, p))
+sc = W[('KA', '-', 'scan')]; sm = med(sc.values())
+scan = [(None, None, p) for p in P[('KA', 'scan')]]
 print('| method | tau = 1 (s) | 5 | 10 | 20 | peak memory (GB, 10^9 bytes) |')
 print('|---|---:|---:|---:|---:|---:|')
 for name, w, p in rows:
     print(f'| {name} | ' + ' | '.join(f'{x:,.0f}' for x in w) + f' | {p:.4f} |')
-print(f'\nThe binary scan: {sm:.2f} s (median of {len(scan)}), peak {max(r[2] for r in scan):.4f} GB.')
+print(f'\nThe binary scan: {sm:.2f} s (median of {len(sc)}), peak {max(r[2] for r in scan):.4f} GB.')
 sz = dict(l.split() for l in open(f'{D}/indexes/sizes.tsv'))
 f, k = int(sz['zymo.fmd']), int(sz['zymo.kbb'])
 print(f'Disk: ropebwt3 index {f:,} bytes = {f / 1e9:.4f} GB; KeBaB filter {k:,} bytes = {k / 1e9:.4f} GB; together {(f + k) / 1e9:.4f} GB.')
