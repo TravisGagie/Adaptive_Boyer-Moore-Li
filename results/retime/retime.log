@@ -1,0 +1,117 @@
+== start 2026-11-28 01:48:44; up since 2026-11-27 23:23:06; ropebwt3 f6c2edcb5163de78, 3.10-r285-dirty
+KA t = 1: identical to the earlier timed runs' output
+chk.D2.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2 t = 1: exact (each read's MEM lengths those of the -l 1 reference)
+chk.D1.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1 t = 1: exact (each read's MEM lengths those of the -l 1 reference)
+KA t = 5: identical to the earlier timed runs' output
+chk.D2.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2 t = 5: exact (each read's MEM lengths those of the -l 1 reference)
+chk.D1.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1 t = 5: exact (each read's MEM lengths those of the -l 1 reference)
+KA t = 10: identical to the earlier timed runs' output
+chk.D2.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2 t = 10: exact (each read's MEM lengths those of the -l 1 reference)
+chk.D1.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1 t = 10: exact (each read's MEM lengths those of the -l 1 reference)
+KA t = 20: identical to the earlier timed runs' output
+chk.D2.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D2 t = 20: exact (each read's MEM lengths those of the -l 1 reference)
+chk.D1.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+D1 t = 20: exact (each read's MEM lengths those of the -l 1 reference)
+BML: identical to the earlier timed run's output
+KB: identical to the earlier timed run's output
+== round 1 2026-11-28 03:27:16
+  KA scan run 1: 217.64 s, peak 267868 KB
+  KA t=1 mem run 1: 162.70 s, peak 965108 KB
+  KA t=5 mem run 1: 465.35 s, peak 965256 KB
+  KA t=10 mem run 1: 739.75 s, peak 965064 KB
+  KA t=20 mem run 1: 1194.04 s, peak 968080 KB
+  D2 t=1 mem run 1: 1644.06 s, peak 953500 KB
+  D2 t=5 mem run 1: 2755.04 s, peak 956868 KB
+  D2 t=10 mem run 1: 3503.83 s, peak 960608 KB
+  D2 t=20 mem run 1: 4492.41 s, peak 968112 KB
+  D1 t=1 mem run 1: 1683.06 s, peak 952436 KB
+  D1 t=5 mem run 1: 3021.26 s, peak 954424 KB
+  D1 t=10 mem run 1: 4016.90 s, peak 957152 KB
+  D1 t=20 mem run 1: 5504.36 s, peak 962120 KB
+  BML mem run 1: 6958.77 s, peak 1046024 KB
+  KB scan run 1: 237.38 s, peak 267944 KB
+  KB mem run 1: 3102.82 s, peak 1669332 KB
+== round 2 2026-11-28 14:30:16
+  KA scan run 2: 217.78 s, peak 267972 KB
+  KA t=1 mem run 2: 163.09 s, peak 965120 KB
+  KA t=5 mem run 2: 464.71 s, peak 965240 KB
+  KA t=10 mem run 2: 735.82 s, peak 964948 KB
+  KA t=20 mem run 2: 1194.16 s, peak 968204 KB
+  D2 t=1 mem run 2: 1645.38 s, peak 953560 KB
+  D2 t=5 mem run 2: 2759.28 s, peak 956924 KB
+  D2 t=10 mem run 2: 3489.16 s, peak 960616 KB
+  D2 t=20 mem run 2: 4468.94 s, peak 968148 KB
+  D1 t=1 mem run 2: 1684.55 s, peak 952524 KB
+  D1 t=5 mem run 2: 3014.36 s, peak 954496 KB
+  D1 t=10 mem run 2: 4009.83 s, peak 957060 KB
+  D1 t=20 mem run 2: 5480.30 s, peak 962176 KB
+  BML mem run 2: 6962.82 s, peak 1045956 KB
+  KB scan run 2: 234.07 s, peak 267948 KB
+  KB mem run 2: 3108.00 s, peak 1669180 KB
+== round 3 2026-11-29 01:32:09
+  KA scan run 3: 217.74 s, peak 267896 KB
+  KA t=1 mem run 3: 163.20 s, peak 965044 KB
+  KA t=5 mem run 3: 464.31 s, peak 965196 KB
+  KA t=10 mem run 3: 735.10 s, peak 964908 KB
+  KA t=20 mem run 3: 1198.25 s, peak 968108 KB
+  D2 t=1 mem run 3: 1646.54 s, peak 953560 KB
+  D2 t=5 mem run 3: 2758.74 s, peak 963496 KB
+  D2 t=10 mem run 3: 3498.68 s, peak 960548 KB
+  D2 t=20 mem run 3: 4467.10 s, peak 968096 KB
+  D1 t=1 mem run 3: 1685.40 s, peak 952532 KB
+  D1 t=5 mem run 3: 3011.21 s, peak 954436 KB
+  D1 t=10 mem run 3: 4010.52 s, peak 957088 KB
+  D1 t=20 mem run 3: 5492.92 s, peak 962152 KB
+  BML mem run 3: 7408.41 s, peak 1045932 KB
+  KB scan run 3: 233.45 s, peak 267940 KB
+  KB mem run 3: 3100.66 s, peak 1669296 KB
+== round 4 2026-11-29 12:41:41
+  KA scan run 4: 218.37 s, peak 267916 KB
+  KA t=1 mem run 4: 163.02 s, peak 965120 KB
+  KA t=5 mem run 4: 464.11 s, peak 965256 KB
+  KA t=10 mem run 4: 735.16 s, peak 964900 KB
+  KA t=20 mem run 4: 1210.03 s, peak 968096 KB
+== round 5 2026-11-29 13:28:16
+  KA scan run 5: 224.67 s, peak 267772 KB
+  KA t=1 mem run 5: 167.88 s, peak 965116 KB
+  KA t=5 mem run 5: 498.45 s, peak 965148 KB
+  KA t=10 mem run 5: 787.86 s, peak 964908 KB
+  KA t=20 mem run 5: 1210.65 s, peak 968088 KB
+== round 6 2026-11-29 14:16:29
+  KA scan run 6: 222.88 s, peak 267804 KB
+  KA t=1 mem run 6: 162.89 s, peak 965040 KB
+  KA t=5 mem run 6: 464.56 s, peak 965180 KB
+  KA t=10 mem run 6: 736.48 s, peak 964900 KB
+  KA t=20 mem run 6: 1233.66 s, peak 968148 KB
+== round 7 2026-11-29 15:03:34
+  KA scan run 7: 226.00 s, peak 267852 KB
+  KA t=1 mem run 7: 171.00 s, peak 965080 KB
+  KA t=5 mem run 7: 493.93 s, peak 965224 KB
+  KA t=10 mem run 7: 789.32 s, peak 964832 KB
+  KA t=20 mem run 7: 1279.40 s, peak 968152 KB
+== round 8 2026-11-29 15:52:57
+  KA scan run 8: 225.96 s, peak 267936 KB
+  KA t=1 mem run 8: 173.46 s, peak 965116 KB
+  KA t=5 mem run 8: 501.23 s, peak 965184 KB
+  KA t=10 mem run 8: 740.78 s, peak 964908 KB
+  KA t=20 mem run 8: 1195.26 s, peak 968140 KB
+== round 9 2026-11-29 16:40:18
+  KA scan run 9: 218.59 s, peak 267740 KB
+  KA t=1 mem run 9: 162.69 s, peak 965112 KB
+  KA t=5 mem run 9: 464.31 s, peak 965236 KB
+  KA t=10 mem run 9: 735.46 s, peak 964872 KB
+  KA t=20 mem run 9: 1194.57 s, peak 968132 KB
+== round 10 2026-11-29 17:26:37
+  KA scan run 10: 220.71 s, peak 267936 KB
+  KA t=1 mem run 10: 162.97 s, peak 965108 KB
+  KA t=5 mem run 10: 464.91 s, peak 965256 KB
+  KA t=10 mem run 10: 736.30 s, peak 964908 KB
+  KA t=20 mem run 10: 1194.06 s, peak 968148 KB
+== done 2026-11-29 18:13:00

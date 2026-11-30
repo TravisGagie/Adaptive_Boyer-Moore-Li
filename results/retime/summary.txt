@@ -1,0 +1,28 @@
+KA scan	n=10	med=219.65	min=217.64	max=226.00	spread=3.81%
+KB scan	n=3	med=234.07	min=233.45	max=237.38	spread=1.68%
+KA mem t=1	n=10	med=163.06	min=162.69	max=173.46	spread=6.61%
+KA total t=1	n=10	med=382.53	min=380.34	max=399.42	spread=4.99%
+KA mem t=5	n=10	med=464.81	min=464.11	max=501.23	spread=7.99%
+KA total t=5	n=10	med=684.31	min=682.05	max=727.19	spread=6.60%
+KA mem t=10	n=10	med=736.39	min=735.10	max=789.32	spread=7.36%
+KA total t=10	n=10	med=957.20	min=952.84	max=1015.32	spread=6.53%
+KA mem t=20	n=10	med=1196.76	min=1194.04	max=1279.40	spread=7.13%
+KA total t=20	n=10	med=1418.61	min=1411.68	max=1505.40	spread=6.61%
+D2 t=1	n=3	med=1645.38	min=1644.06	max=1646.54	spread=0.15%
+D2 t=5	n=3	med=2758.74	min=2755.04	max=2759.28	spread=0.15%
+D2 t=10	n=3	med=3498.68	min=3489.16	max=3503.83	spread=0.42%
+D2 t=20	n=3	med=4468.94	min=4467.10	max=4492.41	spread=0.57%
+D1 t=1	n=3	med=1684.55	min=1683.06	max=1685.40	spread=0.14%
+D1 t=5	n=3	med=3014.36	min=3011.21	max=3021.26	spread=0.33%
+D1 t=10	n=3	med=4010.52	min=4009.83	max=4016.90	spread=0.18%
+D1 t=20	n=3	med=5492.92	min=5480.30	max=5504.36	spread=0.44%
+BML	n=3	med=6962.82	min=6958.77	max=7408.41	spread=6.46%
+KB mem	n=3	med=3102.82	min=3100.66	max=3108.00	spread=0.24%
+KB total	n=3	med=3340.20	min=3334.11	max=3342.07	spread=0.24%
+peak ('BML', 'mem') 1046024 1.0711 GB
+peak ('D1', 'mem') 962176 0.9853 GB
+peak ('D2', 'mem') 968148 0.9914 GB
+peak ('KA', 'mem') 968204 0.9914 GB
+peak ('KA', 'scan') 267972 0.2744 GB
+peak ('KB', 'mem') 1669332 1.7094 GB
+peak ('KB', 'scan') 267948 0.2744 GB
