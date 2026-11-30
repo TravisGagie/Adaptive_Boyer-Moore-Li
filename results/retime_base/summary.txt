@@ -1,0 +1,4 @@
+BML	n=3	med=6942.68	min=6931.59	max=6948.54	peak=1.0712 GB
+KB scan	n=3	med=235.96	min=235.29	max=236.77	peak=0.2744 GB
+KB mem	n=3	med=3094.55	min=3092.99	max=3099.67	peak=1.6715 GB
+KB total	n=3	med=3329.84	min=3329.76	max=3335.63

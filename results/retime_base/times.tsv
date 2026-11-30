@@ -1,0 +1,10 @@
+row	tau	run	wall_s	peak_KB	step
+BML	-	1	6948.54	1046124	mem
+KB	-	1	235.29	267924	scan
+KB	-	1	3094.55	1632320	mem
+BML	-	2	6931.59	1046004	mem
+KB	-	2	236.77	267988	scan
+KB	-	2	3092.99	1632200	mem
+BML	-	3	6942.68	1045956	mem
+KB	-	3	235.96	267916	scan
+KB	-	3	3099.67	1632256	mem

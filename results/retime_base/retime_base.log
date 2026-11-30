@@ -1,0 +1,14 @@
+== start 2026-11-29 22:40:15; up since 2026-11-29 22:38:13; ropebwt3 3.10-r285-dirty 67db78e6b9d314de, kebab e01a0e6a25525a35
+== round 1 2026-11-29 22:40:15
+  BML mem run 1: 6948.54 s, peak 1046124 KB
+  KB scan run 1: 235.29 s, peak 267924 KB
+  KB mem run 1: 3094.55 s, peak 1632320 KB
+== round 2 2026-11-30 01:32:43
+  BML mem run 2: 6931.59 s, peak 1046004 KB
+  KB scan run 2: 236.77 s, peak 267988 KB
+  KB mem run 2: 3092.99 s, peak 1632200 KB
+== round 3 2026-11-30 04:24:54
+  BML mem run 3: 6942.68 s, peak 1045956 KB
+  KB scan run 3: 235.96 s, peak 267916 KB
+  KB mem run 3: 3099.67 s, peak 1632256 KB
+== done 2026-11-30 07:17:22
