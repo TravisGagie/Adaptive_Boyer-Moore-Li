@@ -125,7 +125,15 @@ internal NVMe disk. Every timed run used one thread, pinned to one CPU, in an 11
    - unmodified ropebwt3 (`b408339`) and unpatched KeBaB (`4bed76f`);
    - BML and KeBaB + BML interleaved, three runs each;
    - each output byte-identical to the earlier timed runs' (`results/retime_base/`).
-8. `python3 scripts/table.py` prints the table from the logs in `results/` (`results/table.md`).
+8. `scripts/retime_l0.sh` times the adaptive rows from shorter lengths, three interleaved runs each, with the final
+   patches:
+   - KeBaB + adaptive BML from L = 21 (`scan -l 21`, then `--top=t -l 21 --pm --pm-bin`). KeBaB needs a minimum MEM
+     length above its k = 20, so 21 is the shortest it takes;
+   - adaptive BML from L = 21 (`--top=t -l 21 --pm`, whole reads);
+   - every output first passes `check_top.py` against the `-l 1` reference (`results/retime_l0/`).
+
+   `scripts/pm_stats.py` counts the pseudo-MEMs and the reads searched whole (`results/retime_l0/pm_stats.txt`).
+9. `python3 scripts/table.py` prints the table from the logs in `results/` (`results/table.md`).
 
 **The table** (seconds, one thread; τ is the number of longest MEMs wanted, t in the scripts):
 
@@ -137,17 +145,19 @@ internal NVMe disk. Every timed run used one thread, pinned to one CPU, in an 11
 | adaptive BML from L = 1 | 1,685 | 3,014 | 4,011 | 5,493 | 0.985 | `ropebwt3-top.patch`, `--top=τ -l 1` | — |
 | adaptive BML from L = 40 | 1,645 | 2,759 | 3,499 | 4,469 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 40 --pm` (whole reads) | — |
 | KeBaB + adaptive BML from L = 40 | 383 | 684 | 957 | 1,419 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 40 --pm --pm-bin` | `kebab-binary-endpoints.patch`, `scan -l 40 -s -t 1 --binary-endpoints` |
+| adaptive BML from L = 21 | 1,652 | 2,849 | 3,704 | 4,944 | 0.991 | `ropebwt3-top.patch`, `--top=τ -l 21 --pm` (whole reads) | — |
+| KeBaB + adaptive BML from L = 21 | 305 | 476 | 668 | 1,040 | 1.015 | `ropebwt3-top.patch`, `--top=τ -l 21 --pm --pm-bin` | `kebab-binary-endpoints.patch`, `scan -l 21 -s -t 1 --binary-endpoints` |
 
 **Units:** GB are 10^9 bytes. `/usr/bin/time` reports peaks in KiB, so a peak in GB is KiB × 1,024 / 10^9.
-`scripts/table.py` prints the peaks to four places: 1.0711, 1.0712, 1.6715, 0.9853, 0.9914, 0.9914.
+`scripts/table.py` prints the peaks to four places: 1.0711, 1.0712, 1.6715, 0.9853, 0.9914, 0.9914, 0.9914, 1.0150.
 
 How the numbers are made up:
 - **One time for all τ:** forward–backward, BML and KeBaB + BML find all MEMs of length ≥ 40, whatever τ is.
-- **Medians:** every time is a median, of ten runs for KeBaB + adaptive BML and of three for the other rows;
+- **Medians:** every time is a median, of ten runs for KeBaB + adaptive BML from L = 40 and of three for the other rows;
   forward–backward is a single run.
 - **KeBaB + BML** is the scan to disk plus ropebwt3, per run (medians 236 s and 3,095 s).
 - **KeBaB + adaptive BML** is the binary scan plus ropebwt3 with `--pm-bin`, per run (the scan's median 219.65 s,
-  of ten; peak 0.274 GB).
+  of ten; peak 0.274 GB). From L = 21, the scan's median is 227.32 s, of three, and ropebwt3's 78 / 249 / 441 / 814 s.
 - **The peak** is the largest over a row's runs at τ = 1 to 20; for the KeBaB rows, it is that of the ropebwt3 step.
 - **Disk:** the ropebwt3 index is 769,505,608 bytes (0.770 GB) and KeBaB's filter 268,435,496 bytes (0.268 GB),
   1.038 GB together (`results/indexes/`).
@@ -168,6 +178,11 @@ batch while it reads the next.
 **Reads with fewer than τ MEMs of length ≥ 40** are the reads where `--pm` searches the whole read: 6,585 / 12,385 /
 16,518 / 24,168 at τ = 1 / 5 / 10 / 20. Of them, 6,410 have no pseudo-MEM at all. These are the `case3` counts of
 `results/run_abml/run_abml.log`.
+
+**From L = 21,** KeBaB gives 260,790,429 pseudo-MEMs (mean length 40.3; 2,088,650,648 bytes in binary) instead of
+86,626,626 (mean 71.0; 695,340,224 bytes), and only 2 / 162 / 1,257 / 4,412 reads have fewer than τ MEMs of length ≥ 21
+(`results/retime_l0/pm_stats.txt`, counted on the `-l 1` reference). The search after the scan is 1.5 to 2.1 times
+faster; the larger pseudo-MEM file raises the peak by 0.024 GB.
 
 **The MEM lengths** (`scripts/mem_profile.py` on the `-l 1` reference, `results/mem_profile.txt`):
 - the median length of each read's longest MEM is 197;
