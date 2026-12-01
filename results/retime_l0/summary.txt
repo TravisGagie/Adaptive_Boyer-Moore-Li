@@ -1,0 +1,13 @@
+KL scan	n=3	med=227.32	min=224.05	max=229.85	peak=0.2745 GB
+KL t=1 mem	n=3	med=77.62	min=77.47	max=78.70	peak=1.0143 GB
+KL t=1 total	n=3	med=304.79	min=301.67	max=308.55	peak=1.0143 GB
+KL t=5 mem	n=3	med=249.16	min=248.90	max=249.42	peak=1.0143 GB
+KL t=5 total	n=3	med=476.22	min=473.21	max=479.27	peak=1.0143 GB
+KL t=10 mem	n=3	med=440.93	min=440.84	max=441.12	peak=1.0147 GB
+KL t=10 total	n=3	med=668.25	min=665.17	max=670.69	peak=1.0147 GB
+KL t=20 mem	n=3	med=814.19	min=813.08	max=814.86	peak=1.0150 GB
+KL t=20 total	n=3	med=1040.40	min=1038.24	max=1044.71	peak=1.0150 GB
+AL t=1	n=3	med=1652.31	min=1650.58	max=1653.18	peak=0.9765 GB
+AL t=5	n=3	med=2848.80	min=2847.02	max=2851.00	peak=0.9867 GB
+AL t=10	n=3	med=3704.18	min=3702.90	max=3704.71	peak=0.9891 GB
+AL t=20	n=3	med=4943.96	min=4942.98	max=4947.71	peak=0.9914 GB

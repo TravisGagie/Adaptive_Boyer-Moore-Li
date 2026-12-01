@@ -1,0 +1,5 @@
+$WORK/pm21.bin	reads=581802	pseudo-MEMs=260790429	total length=10503866568	mean=40.28	bytes=2088650648
+$WORK_L40/pm.bin	reads=581802	pseudo-MEMs=86626626	total length=6147995346	mean=70.97	bytes=695340224
+reads=581802
+L0=21	tau=1: 2	tau=5: 162	tau=10: 1257	tau=20: 4412
+L0=40	tau=1: 6585	tau=5: 12385	tau=10: 16518	tau=20: 24168

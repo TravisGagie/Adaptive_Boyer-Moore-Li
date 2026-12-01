@@ -1,0 +1,18 @@
+== start 2026-11-30 09:20:46; up since 2026-11-29 22:38:13; L0 = 21; rows KL AL; ropebwt3 f6c2edcb5163de78
+chk.KL.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+KL t = 1: exact (each read's MEM lengths those of the -l 1 reference)
+chk.KL.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+KL t = 5: exact (each read's MEM lengths those of the -l 1 reference)
+chk.KL.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+KL t = 10: exact (each read's MEM lengths those of the -l 1 reference)
+chk.KL.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+KL t = 20: exact (each read's MEM lengths those of the -l 1 reference)
+chk.AL.1.mem t = 1: reads 581802, MEMs 581802; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+AL t = 1: exact (each read's MEM lengths those of the -l 1 reference)
+chk.AL.5.mem t = 5: reads 581802, MEMs 2909010; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+AL t = 5: exact (each read's MEM lengths those of the -l 1 reference)
+chk.AL.10.mem t = 10: reads 581802, MEMs 5818020; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+AL t = 10: exact (each read's MEM lengths those of the -l 1 reference)
+chk.AL.20.mem t = 20: reads 581802, MEMs 11636040; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+AL t = 20: exact (each read's MEM lengths those of the -l 1 reference)
+== done 2026-11-30 10:01:39
