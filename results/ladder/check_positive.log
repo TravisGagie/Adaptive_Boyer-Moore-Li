@@ -1,0 +1,39 @@
+== check start 2026-12-03 18:49:48; up since 2026-12-03 08:44:30; reads /home/travis/diamond/abml-rt/data/all.fq; ropebwt3 da9eb26cd850ab99
+F.fa equals rung 2's earlier FASTA
+rungs 2/3: BML's output equals rung 2's earlier output (chk.KB)
+  tau=1: L0 = 111
+  tau=5: L0 = 80
+  tau=10: L0 = 67
+  tau=20: L0 = 55
+== checks 19:37:37
+rung 4' = rung 5 at tau 1 (byte-identical)
+c4.1 L=40 t=1: reads 581802, MEMs 585953 (of which beyond t by ties 10736); reads with >= t MEMs of length >= L: 575217, wrong 0; reads with fewer: 6585, wrong 0; reads whose output has fewer than t MEMs 6585; duplicates 0 -> EXACT
+c5.1 t = 1 L = 40: reads 581802, MEMs 575217, reads with fewer than t MEMs 6585; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass6.1,B6.1 t = 1 L = 21: reads 581802, MEMs 581800, reads with fewer than t MEMs 2; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass7.1,B7.1 t = 1 L = 21: reads 581802, MEMs 581800, reads with fewer than t MEMs 2; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass7.1,passw.1,W.1 t = 1 L = 0: reads 581802, MEMs 581802, reads with fewer than t MEMs 0; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 1: rung 6: at 40, reads 581802, passed 575217, short 6585; at 21, reads 6585, passed 6583, short 2
+tau 1: rung 7: L0 111; at L0, reads 581802, passed 526359, short 55443; at 21, reads 55443, passed 55441, short 2
+rung 4' = rung 5 at tau 5 (byte-identical)
+c4.5 L=40 t=5: reads 581802, MEMs 2912950 (of which beyond t by ties 53496); reads with >= t MEMs of length >= L: 569417, wrong 0; reads with fewer: 12385, wrong 0; reads whose output has fewer than t MEMs 12385; duplicates 0 -> EXACT
+c5.5 t = 5 L = 40: reads 581802, MEMs 2859454, reads with fewer than t MEMs 12385; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass6.5,B6.5 t = 5 L = 21: reads 581802, MEMs 2908744, reads with fewer than t MEMs 162; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass7.5,B7.5 t = 5 L = 21: reads 581802, MEMs 2908744, reads with fewer than t MEMs 162; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 5: rung 6: at 40, reads 581802, passed 569417, short 12385; at 21, reads 12385, passed 12223, short 162
+tau 5: rung 7: L0 80; at L0, reads 581802, passed 526081, short 55721; at 21, reads 55721, passed 55559, short 162
+rung 4' = rung 5 at tau 10 (byte-identical)
+c4.10 L=40 t=10: reads 581802, MEMs 5798408 (of which beyond t by ties 104721); reads with >= t MEMs of length >= L: 565284, wrong 0; reads with fewer: 16518, wrong 0; reads whose output has fewer than t MEMs 16518; duplicates 0 -> EXACT
+c5.10 t = 10 L = 40: reads 581802, MEMs 5693687, reads with fewer than t MEMs 16518; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass6.10,B6.10 t = 10 L = 21: reads 581802, MEMs 5814035, reads with fewer than t MEMs 1257; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass7.10,B7.10 t = 10 L = 21: reads 581802, MEMs 5814035, reads with fewer than t MEMs 1257; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 10: rung 6: at 40, reads 581802, passed 565284, short 16518; at 21, reads 16518, passed 15261, short 1257
+tau 10: rung 7: L0 67; at L0, reads 581802, passed 526814, short 54988; at 21, reads 54988, passed 53731, short 1257
+rung 4' = rung 5 at tau 20 (byte-identical)
+c4.20 L=40 t=20: reads 581802, MEMs 11510270 (of which beyond t by ties 205404); reads with >= t MEMs of length >= L: 557634, wrong 0; reads with fewer: 24168, wrong 0; reads whose output has fewer than t MEMs 24168; duplicates 0 -> EXACT
+c5.20 t = 20 L = 40: reads 581802, MEMs 11304866, reads with fewer than t MEMs 24168; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass6.20,B6.20 t = 20 L = 21: reads 581802, MEMs 11602139, reads with fewer than t MEMs 4412; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass7.20,B7.20 t = 20 L = 21: reads 581802, MEMs 11602139, reads with fewer than t MEMs 4412; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+pass7.20,passw.20,W.20 t = 20 L = 0: reads 581802, MEMs 11636040, reads with fewer than t MEMs 0; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 20: rung 6: at 40, reads 581802, passed 557634, short 24168; at 21, reads 24168, passed 19756, short 4412
+tau 20: rung 7: L0 55; at L0, reads 581802, passed 525175, short 56627; at 21, reads 56627, passed 52215, short 4412
+== done 2026-12-03 19:43:52
