@@ -1,0 +1,8 @@
+T21.10.err: [M::mem] pseudo-MEMs searched 6778147 skipped 254012282
+T21.1.err: [M::mem] pseudo-MEMs searched 637384 skipped 260153045
+T21.20.err: [M::mem] pseudo-MEMs searched 13605498 skipped 247184931
+T21.5.err: [M::mem] pseudo-MEMs searched 3263810 skipped 257526619
+T40.10.err: [M::mem] pseudo-MEMs searched 5965100 skipped 80661526
+T40.1.err: [M::mem] pseudo-MEMs searched 625331 skipped 86001295
+T40.20.err: [M::mem] pseudo-MEMs searched 11714892 skipped 74911734
+T40.5.err: [M::mem] pseudo-MEMs searched 3028889 skipped 83597737

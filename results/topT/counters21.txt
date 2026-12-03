@@ -1,0 +1,4 @@
+L=21	t=1	theirs: searched 637384 pseudo-MEMs, 126803199 bp; reads with fewer than t MEMs 2	ours: searched 619176 pseudo-MEMs, 124485801 bp; fallbacks 2 (14597 bp); final threshold mean 201.08, median 198.0	uncertain 318
+L=21	t=5	theirs: searched 3263810 pseudo-MEMs, 500462350 bp; reads with fewer than t MEMs 162	ours: searched 3074828 pseudo-MEMs, 489217984 bp; fallbacks 162 (1258868 bp); final threshold mean 138.03, median 138.0	uncertain 574694
+L=21	t=10	theirs: searched 6778147 pseudo-MEMs, 878498810 bp; reads with fewer than t MEMs 1257	ours: searched 6294817 pseudo-MEMs, 856431921 bp; fallbacks 1257 (11661744 bp); final threshold mean 115.85, median 116.0	uncertain 574777
+L=21	t=20	theirs: searched 13605498 pseudo-MEMs, 1501931926 bp; reads with fewer than t MEMs 4412	ours: searched 12848744 pseudo-MEMs, 1467555999 bp; fallbacks 4412 (53455911 bp); final threshold mean 94.70, median 93.0	uncertain 574782
