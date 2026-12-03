@@ -1,8 +1,8 @@
-# The KeBaB authors' `mem -T` as a row (2026-12-02/03): untimed preparation
+# The KeBaB authors' `mem -T` as a row (2026-12-02/03)
 
 This is the addendum to the skip-ahead request. It sets the pipeline that KeBaB 1.1.0 ships, KeBaB with BML and early
-stopping, against ours, KeBaB with Adaptive BML. This folder holds the untimed part: builds, checks and counters.
-The times follow in a session started after a restart (`scripts/topT_row.sh`). Nothing is pushed, and the
+stopping, against ours, KeBaB with Adaptive BML. This folder holds the untimed part (builds, checks and counters) and
+the times, from a session started after a restart (`scripts/topT_row.sh`). Nothing is pushed, and the
 repository's README is unchanged.
 
 ## Their pipeline, as released
@@ -82,3 +82,39 @@ What the table shows:
 - **So the difference in time comes from inside each pseudo-MEM.** Ours skips with a raised threshold where theirs
   searches at L. There are also our whole-read fallbacks, which theirs doesn't have (up to 377 Mbp at L = 40,
   τ = 20), and the file format: FASTA with the sequence against binary endpoints.
+
+## Times (2026-12-03, `topT_times.tsv`, `topT_row.log`)
+
+The run went from 10:49 to 17:53, after Part 2, on a machine restarted at 08:44 with no browser and no other work.
+Each run used one thread pinned to CPU 2 in the 11 GB cgroup, over three rounds, with the order of theirs and ours
+alternating by round. Every timed output matched its check: their FASTA files and search outputs byte for byte (no
+recheck was needed), and ours byte for byte. A total is one round's scan plus its search. The table gives the median
+of the three totals in seconds, then the medians of the scan and the search, and the search's peak in GB (10^9
+bytes). "Short" is the number of reads left with fewer than τ MEMs: theirs leaves them short, while ours searches
+them whole from L = 1.
+
+| L | τ | theirs: total | scan | search | peak | ours: total | scan | search | peak | theirs / ours | short |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 21 | 1 | 411 | 271.7 | 139.8 | 1.981 | 307 | 229.5 | 77.8 | 1.014 | 1.34 | 2 |
+| 21 | 5 | 585 | 271.7 | 313.6 | 1.981 | 479 | 229.5 | 249.8 | 1.014 | 1.22 | 162 |
+| 21 | 10 | 763 | 271.7 | 492.6 | 1.981 | 671 | 229.5 | 440.8 | 1.015 | 1.14 | 1,257 |
+| 21 | 20 | 1,069 | 271.7 | 794.2 | 1.995 | 1,044 | 229.5 | 814.0 | 1.015 | 1.02 | 4,412 |
+| 40 | 1 | 330 | 241.4 | 88.6 | 1.673 | 381 | 218.7 | 162.9 | 0.988 | 0.87 | 6,585 |
+| 40 | 5 | 501 | 241.4 | 258.8 | 1.669 | 684 | 218.7 | 463.8 | 0.988 | 0.73 | 12,385 |
+| 40 | 10 | 674 | 241.4 | 432.2 | 1.688 | 957 | 218.7 | 738.6 | 0.988 | 0.70 | 16,518 |
+| 40 | 20 | 957 | 241.4 | 715.8 | 1.690 | 1,413 | 218.7 | 1,194.5 | 0.991 | 0.68 | 24,168 |
+
+The three runs of each step agree within 2.2% (the widest: theirs, L = 21, τ = 20). Ours agrees with the earlier timings in the repository's README (305 /
+476 / 668 / 1,040 s from L = 21 and 383 / 684 / 957 / 1,419 s from L = 40).
+
+**What the times show:**
+- **At L = 21, ours is faster at every τ,** by 1.34 times at τ = 1, falling to 1.02 at τ = 20. Our scan is 42 s
+  faster, because it writes binary endpoints and not FASTA. Our search is faster up to τ = 10, and 20 s slower at
+  τ = 20.
+- **At L = 40, theirs is faster,** by 1.15 to 1.48 times. This is because the rows are not doing the same work. Theirs
+  leaves 6,585 to 24,168 reads short. Ours searches those reads whole from L = 1, which is 118 to 377 Mbp (the
+  counters above), and the extra search time (74 to 479 s) has about the same size.
+- **The fastest exact setting remains ours from L = 21** (307 / 479 / 671 / 1,044 s). Theirs from L = 40 is faster at
+  τ = 5, 10 and 20 (501 / 674 / 957 s), but it leaves 2–4% of the reads with fewer than τ MEMs.
+- **Peak memory:** theirs takes 1.67–2.00 GB, ours 0.99–1.02 GB. Their ropebwt3 reads the pseudo-MEMs as FASTA queries
+  in batches (see the repository's README on KeBaB + BML's peak).

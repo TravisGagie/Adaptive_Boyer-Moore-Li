@@ -1,0 +1,65 @@
+== start 2026-12-03 10:49:01; up since 2026-12-03 08:44:30; L 21 40
+== round 1 2026-12-03 10:49:01
+  TH L=21 t=- scan run 1: 271.67 s, peak 268120 KB
+  KL L=21 t=- scan run 1: 229.47 s, peak 268056 KB
+  TH L=21 t=1 mem run 1: 139.48 s, peak 1932268 KB
+  KL L=21 t=1 mem run 1: 77.80 s, peak 990452 KB
+  TH L=21 t=5 mem run 1: 313.77 s, peak 1934312 KB
+  KL L=21 t=5 mem run 1: 249.17 s, peak 990436 KB
+  TH L=21 t=10 mem run 1: 491.42 s, peak 1934340 KB
+  KL L=21 t=10 mem run 1: 440.44 s, peak 990692 KB
+  TH L=21 t=20 mem run 1: 793.46 s, peak 1947796 KB
+  KL L=21 t=20 mem run 1: 813.98 s, peak 991116 KB
+  TH L=40 t=- scan run 1: 239.03 s, peak 267896 KB
+  KL L=40 t=- scan run 1: 219.83 s, peak 267824 KB
+  TH L=40 t=1 mem run 1: 88.63 s, peak 1633932 KB
+  KL L=40 t=1 mem run 1: 163.11 s, peak 965088 KB
+  TH L=40 t=5 mem run 1: 258.70 s, peak 1629704 KB
+  KL L=40 t=5 mem run 1: 463.84 s, peak 965096 KB
+  TH L=40 t=10 mem run 1: 429.61 s, peak 1627228 KB
+  KL L=40 t=10 mem run 1: 744.59 s, peak 964812 KB
+  TH L=40 t=20 mem run 1: 715.65 s, peak 1650600 KB
+  KL L=40 t=20 mem run 1: 1193.60 s, peak 968060 KB
+== round 2 2026-12-03 13:10:18
+  KL L=21 t=- scan run 2: 230.33 s, peak 267928 KB
+  TH L=21 t=- scan run 2: 274.93 s, peak 267984 KB
+  KL L=21 t=1 mem run 2: 78.42 s, peak 990548 KB
+  TH L=21 t=1 mem run 2: 139.79 s, peak 1934320 KB
+  KL L=21 t=5 mem run 2: 249.87 s, peak 990636 KB
+  TH L=21 t=5 mem run 2: 313.62 s, peak 1934240 KB
+  KL L=21 t=10 mem run 2: 440.80 s, peak 990724 KB
+  TH L=21 t=10 mem run 2: 492.65 s, peak 1934344 KB
+  KL L=21 t=20 mem run 2: 813.80 s, peak 991048 KB
+  TH L=21 t=20 mem run 2: 794.25 s, peak 1947808 KB
+  KL L=40 t=- scan run 2: 217.43 s, peak 267936 KB
+  TH L=40 t=- scan run 2: 242.04 s, peak 268032 KB
+  KL L=40 t=1 mem run 2: 162.86 s, peak 964992 KB
+  TH L=40 t=1 mem run 2: 88.37 s, peak 1625004 KB
+  KL L=40 t=5 mem run 2: 463.75 s, peak 965128 KB
+  TH L=40 t=5 mem run 2: 258.76 s, peak 1622832 KB
+  KL L=40 t=10 mem run 2: 735.44 s, peak 964816 KB
+  TH L=40 t=10 mem run 2: 432.19 s, peak 1631864 KB
+  KL L=40 t=20 mem run 2: 1194.54 s, peak 968128 KB
+  TH L=40 t=20 mem run 2: 715.79 s, peak 1650544 KB
+== round 3 2026-12-03 15:31:41
+  TH L=21 t=- scan run 3: 270.56 s, peak 268072 KB
+  KL L=21 t=- scan run 3: 228.08 s, peak 268124 KB
+  TH L=21 t=1 mem run 3: 139.86 s, peak 1932244 KB
+  KL L=21 t=1 mem run 3: 77.62 s, peak 990548 KB
+  TH L=21 t=5 mem run 3: 313.45 s, peak 1934264 KB
+  KL L=21 t=5 mem run 3: 249.75 s, peak 990488 KB
+  TH L=21 t=10 mem run 3: 492.58 s, peak 1934328 KB
+  KL L=21 t=10 mem run 3: 445.53 s, peak 990764 KB
+  TH L=21 t=20 mem run 3: 811.15 s, peak 1947784 KB
+  KL L=21 t=20 mem run 3: 824.39 s, peak 991060 KB
+  TH L=40 t=- scan run 3: 241.38 s, peak 267836 KB
+  KL L=40 t=- scan run 3: 218.70 s, peak 267900 KB
+  TH L=40 t=1 mem run 3: 89.03 s, peak 1619592 KB
+  KL L=40 t=1 mem run 3: 162.40 s, peak 964992 KB
+  TH L=40 t=5 mem run 3: 259.17 s, peak 1623248 KB
+  KL L=40 t=5 mem run 3: 471.68 s, peak 965136 KB
+  TH L=40 t=10 mem run 3: 435.88 s, peak 1648836 KB
+  KL L=40 t=10 mem run 3: 738.61 s, peak 964976 KB
+  TH L=40 t=20 mem run 3: 715.78 s, peak 1650548 KB
+  KL L=40 t=20 mem run 3: 1202.80 s, peak 968096 KB
+== done 2026-12-03 17:53:51

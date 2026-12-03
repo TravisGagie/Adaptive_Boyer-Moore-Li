@@ -1,4 +1,4 @@
-# KeBaB's skip-ahead scan (2026-12-02): Part 1, untimed
+# KeBaB's skip-ahead scan (2026-12-02/03): Part 1, untimed, and Part 2, timed
 
 The request of 2 December asks whether KeBaB's skip-ahead scan stacks with Adaptive BML. This folder holds Part 1,
 which needs no timed runs. Part 2 (scan times) and Part 3 (the two-by-two) come later. The README at the top of the
@@ -114,6 +114,29 @@ From `pm_stats.txt` (`scripts/pm_stats.py`):
 | 100 | 12,924,831 | 1,745,675,839 | 135.06 | 105,725,864 |
 | 150 | 3,115,657 | 583,536,270 | 187.29 | 27,252,472 |
 
+## Part 2 (item 4): the scan's time in each mode (timed 2026-12-03)
+
+The run started 3 minutes after a restart, with no browser and no other work (`scan_modes.log`). The binary was KeBaB
+cd2fdf3 with the binary-endpoints patch, `scan -l L0 -s -t 1 --binary-endpoints --scan-mode MODE`. Each run used one
+thread pinned to CPU 2 in the 11 GB cgroup, over three rounds, and the order of the two modes alternated by round.
+Every timed output was byte-identical to its untimed check. The times are in seconds (`scan_times.tsv`).
+
+| L0 | ordinary (prefetch), median | range | skip-ahead, median | range | skip / ordinary | peak (GB) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 21 | 230.52 | 230.02–233.42 | 484.74 | 482.99–487.42 | 2.10 | 0.275 |
+| 40 | 220.92 | 220.89–221.08 | 205.53 | 205.13–207.47 | 0.93 | 0.274 |
+| 60 | 217.57 | 217.53–217.90 | 150.13 | 150.04–153.15 | 0.69 | 0.274 |
+| 80 | 215.96 | 215.22–216.32 | 114.30 | 112.92–114.88 | 0.53 | 0.275 |
+| 100 | 213.40 | 213.12–214.09 | 87.85 | 87.73–89.12 | 0.41 | 0.275 |
+| 150 | 211.89 | 211.62–211.95 | 55.52 | 54.61–55.60 | 0.26 | 0.275 |
+
+- **The ordinary scan hardly depends on L0.** It is 8% faster at 150 than at 21, because it tests every k-mer
+  whatever L0 is.
+- **Skip-ahead gets faster as L0 grows.** Its time falls about in proportion to the total length of the pseudo-MEMs
+  above (L0 = 40 to 150).
+- **Below L0 = 2k = 40, KeBaB uses `scan_read_skip_cached`,** and at L0 = 21 that is 2.1 times slower than the
+  ordinary scan. At 40 the two modes are about even.
+
 ## Files
 
 | file | what |
@@ -125,3 +148,5 @@ From `pm_stats.txt` (`scripts/pm_stats.py`):
 | `binaries.sha256` | the two KeBaB cd2fdf3 builds |
 | `../../scripts/compare_pm.py` | a read-by-read comparison of two KBPM files (not needed: the files are identical) |
 | `../../scripts/scan_modes.sh` | the driver for Part 2's timed scans |
+| `scan_times.tsv`, `scan_modes.log` | Part 2's times and log |
+| `../../scripts/run_timed_2026-12-03.sh` | the settings for both timed runs of 3 December (Part 2, then the addendum) |
