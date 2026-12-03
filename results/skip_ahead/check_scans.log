@@ -1,0 +1,13 @@
+prefetch 40 exit 0 22:48:58
+prefetch 21 exit 0 22:49:07
+skip 40 exit 0 22:49:08
+skip 60 exit 0 22:52:15
+prefetch 60 exit 0 22:52:55
+prefetch 80 exit 0 22:53:05
+skip 80 exit 0 22:54:31
+skip 100 exit 0 22:54:52
+skip 21 exit 0 22:54:57
+skip 150 exit 0 22:55:58
+prefetch 100 exit 0 22:56:47
+prefetch 150 exit 0 22:58:14
+ALL DONE

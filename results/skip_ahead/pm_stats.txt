@@ -1,0 +1,6 @@
+prefetch21.bin	reads=581802	pseudo-MEMs=260790429	total length=10503866568	mean=40.28	bytes=2088650648
+prefetch40.bin	reads=581802	pseudo-MEMs=86626626	total length=6147995346	mean=70.97	bytes=695340224
+prefetch60.bin	reads=581802	pseudo-MEMs=44292427	total length=4104676455	mean=92.67	bytes=356666632
+prefetch80.bin	reads=581802	pseudo-MEMs=23601732	total length=2689922702	mean=113.97	bytes=191141072
+prefetch100.bin	reads=581802	pseudo-MEMs=12924831	total length=1745675839	mean=135.06	bytes=105725864
+prefetch150.bin	reads=581802	pseudo-MEMs=3115657	total length=583536270	mean=187.29	bytes=27252472
