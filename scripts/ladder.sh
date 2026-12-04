@@ -92,6 +92,14 @@ r8s() { done_ 8s && [ -s s8.fa ] && return
   st 8 - scan40 - $KEBAB_NEW scan -i $KBB -o s8.fa -l 40 -s -t 1 --scan-mode skip s8.fq
   [ "$(sha s8.names)" = "$(cat $CK7/7names.sha)" ] || die "rung 8's sample differs from rung 7's"
   [ "$(sha s8.fa)" = "$(cat $CK7/7s.fa.sha)" ] || die "rung 8's sample FASTA differs from rung 7's"; mark 8s; }
+# builds: each round, rung 8's record index and rung 7's read list (whole.tsv), each once, timed and compared with
+# the files used (FQIDX, whole.tsv); reported apart from the rungs (request of 2026-12-04)
+builds() { done_ builds && return
+  st 8 - fqidx - python3 -I $S/ladder_fqidx.py $R fqidx.tmp
+  [ "$(sha fqidx.tmp)" = "$(sha $FQIDX)" ] || die "the record index built in run $r differs from FQIDX"
+  st 7 - readlist readlist.tmp awk 'NR % 4 == 1 {n = substr($1, 2)} NR % 4 == 2 {printf "%s\t0\t%d\n", n, length($0)}' $R
+  [ "$(sha readlist.tmp)" = "$(sha whole.tsv)" ] || die "the read list built in run $r differs from whole.tsv"
+  rm fqidx.tmp readlist.tmp; mark builds; }
 r8() { local t=$1 L0; done_ 8.$t && return
   st 8 $t smem40 passs8.$t $RB3S mem -t $(thr) --top=$t -l 40 --pm=s8.fa --pm-only --short-out=shorts8.$t.fa $IDX s8.fq
   st 8 $t sscan21 - $KEBAB_NEW scan -i $KBB -o fs8.$t.fa -l 21 -s -t 1 shorts8.$t.fa
@@ -118,8 +126,8 @@ if [ "$RUNGS" = 8 ]; then
     done
   else
     for r in $(seq 1 $NR); do
-      echo "== round $r $(date '+%F %T')"; r8s
-      if [ $((r % 2)) = 1 ]; then for t in $TS; do r8 $t; done; else for t in $(echo $TS | tr ' ' '\n' | tac); do r8 $t; done; fi
+      echo "== round $r $(date '+%F %T')"
+      if [ $((r % 2)) = 1 ]; then builds; r8s; for t in $TS; do r8 $t; done; else r8s; for t in $(echo $TS | tr ' ' '\n' | tac); do r8 $t; done; builds; fi
       rm -f s8.fa s8.fq s8.names
     done
   fi
