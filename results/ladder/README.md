@@ -65,3 +65,26 @@ Reads reaching each level:
 - **The tier at 21** uses the ordinary scan, which Part 2 found faster at 21 (231 s against 485 s).
 - **Rung 6's level at 40 and rung 7's level at L0** run our patch with `--pm-only`. The split between levels is
   `ladder_split.py` plus `seqtk subseq` on the 23 GB of reads, timed.
+
+## The timed run (2026-12-03 21:35 to 2026-12-04 07:10)
+
+`MODE=time` of `scripts/ladder.sh`, started 55 s after a restart with nothing else running: one thread pinned to one
+CPU in the 11 GB cgroup, three rounds with the order of the rungs alternating, every output compared with the check
+run's checksums before its time was kept (all matched). `time.log` is the driver's log, `ladder_times.tsv` the times
+of every step, and `table.md` the output of `python3 scripts/ladder_table.py`.
+
+Seconds, medians of 3. Each total is the median of the three runs' totals; the parts are medians too, so they need not
+add up exactly. Scan is KeBaB, search is ropebwt3, and other is sampling, `ladder_split.py`, `seqtk subseq` (about
+20 s a pass over the 23 GB of reads) and choosing L0. Rungs 4 to 6 count the round's skip-ahead scan at 40; rung 7
+counts its sample's steps at every τ. Peaks are the largest over a rung's steps and runs, in GB (10^9 bytes).
+
+| rung | τ = 1 | 5 | 10 | 20 | peak (GB) |
+|---|---:|---:|---:|---:|---:|
+| 3: skip-ahead scan, BML at 40 (all MEMs) | 3,305 (210 + 3,095) | | | | 1.671 |
+| 4: their `mem -T τ -l 40` | 299 (210 + 89) | 470 (210 + 259) | 641 (210 + 430) | 926 (210 + 715) | 1.672-1.690 |
+| 5: adaptive BML from 40, whole read from 1 | 380 (210 + 170) | 681 (210 + 471) | 952 (210 + 742) | 1,410 (210 + 1,200) | 0.992-0.999 |
+| 6: 40, then 21, then whole | 319 (213 + 86 + 20) | 494 (215 + 257 + 21) | 691 (217 + 448 + 24) | 1,069 (219 + 820 + 28) | 0.992-1.011 |
+| 7: sampled L0, then 21, then whole | 227 (103 + 83 + 41) | 438 (137 + 258 + 43) | 659 (159 + 455 + 45) | 1,074 (186 + 840 + 47) | 1.018-1.019 |
+
+Rung 4 is not exact: 6,585 / 12,385 / 16,518 / 24,168 reads get fewer than τ MEMs. Rungs 5 to 7 are exact. The three
+runs of every cell agree within 2.1% (`table.md`).
