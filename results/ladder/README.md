@@ -120,3 +120,24 @@ output at 21.
 **Checks** (`check8.log`, ropebwt3 on 12 threads): every step matched rung 7 byte for byte, and `check_ladder.py` is
 EXACT at every τ. The reads reaching 21 are 55,443 / 55,721 / 54,988 / 56,627, and the reads searched whole from L = 1
 are 2 / 162 / 1,257 / 4,412, the same as rung 7's.
+
+### Rung 8, timed (2026-12-04 08:39 to 10:33)
+
+The run was `RUNGS=8 MODE=time`, started 7 minutes after a restart with nothing else running. It used the ladder's
+setup, with three rounds and the order of the τ reversed in round 2. Every output matched rung 7's checksums.
+`rung8_time.log` is the log and `rung8_times.tsv` the times. `table8.md` is the output of `python3
+scripts/ladder_table.py results/ladder/ladder_times.tsv results/ladder/rung8_times.tsv`. Seconds, medians of 3, shown as
+total (scan + search + other):
+
+| rung | τ = 1 | 5 | 10 | 20 | peak (GB) |
+|---|---:|---:|---:|---:|---:|
+| 7 (timed 2026-12-03/04) | 227 (103 + 83 + 41) | 438 (137 + 258 + 43) | 659 (159 + 455 + 45) | 1,074 (186 + 840 + 47) | 1.018-1.019 |
+| 8 | 189 (104 + 84 + 1) | 398 (138 + 259 + 1) | 619 (162 + 456 + 1) | 1,029 (189 + 839 + 1) | 1.018-1.019 |
+
+**Built once per reads file, not counted in the rungs** (timed once per round in the same run, each checked against
+the file used):
+- rung 8's record index, `ladder_fqidx.py`: 20.4 s (20.2 / 20.5 / 20.4), peak 0.033 GB;
+- rung 7's read list `whole.tsv`, the driver's `awk`: 22.7 s (20.6 / 23.2 / 22.7), peak 0.004 GB. Rung 7's timed
+  "sample" step only drew names from that list.
+
+**What is left of "other":** about 1.0 s, the sample read by seeking (0.9-1.1 s) and choosing L0 (under 0.1 s).
