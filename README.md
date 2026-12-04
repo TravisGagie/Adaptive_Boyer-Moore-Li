@@ -15,10 +15,13 @@ Nothing here is ropebwt3's or KeBaB's own source: only patches against named com
 | `patches/ropebwt3-top-v1.patch` | its first version: `--top` and `--pm` only (the adaptive BML rows' first timings used it) |
 | `patches/ropebwt3-top-v1-count.patch` | the first version with counters of extensions and cases on stderr (exactness runs only) |
 | `patches/kebab-binary-endpoints.patch` | the patch to KeBaB (commit `4bed76f`): `scan --endpoints` and `scan --binary-endpoints` |
+| `patches/kebab-binary-endpoints-cd2fdf3.patch` | the same patch ported to KeBaB 1.1.0 (commit `cd2fdf3`), for `results/skip_ahead/` |
+| `patches/ropebwt3-ladder-on-top.patch` | on top of `ropebwt3-top.patch`: `--pm` also reads KeBaB's FASTA output, and `--no-raise` (the ladder) |
+| `patches/ropebwt3-short-out-on-top.patch` | on top of both: `--short-out` (the ladder's rung 8) |
 | `tests/test_gen.py`, `tests/test_check.py` | the brute-force test of `ropebwt3-top.patch` |
 | `tests/test_check_v1.py` | the same test for `ropebwt3-top-v1.patch` |
 | `scripts/` | the scripts that built the indexes, made the references, checked and timed every row |
-| `results/` | their logs, and `results/table.md`, the note's table (`scripts/table.py`) |
+| `results/` | their logs, `results/table.md`, the note's first table (`scripts/table.py`), and `results/ladder/`, its second (see "The ladder" below) |
 
 SHA-256 of the patches:
 
@@ -27,6 +30,9 @@ f6c2edcb5163de78cc97bb0792e40c9b3c87d729efb5506cd7b3ef990f71d602  patches/ropebw
 f3fad48f43229cc228bfe536b30fe0da8d4d2500190c53efcb75e29977ce5354  patches/ropebwt3-top-v1.patch
 c214b0898fb8ed46b7d9d1f54426e3b6b24f32d737feedb4559f1bac9e8e9121  patches/ropebwt3-top-v1-count.patch
 a78274deac4c4b826ed32e66fcae801846b964c7bdfe67935f2c19b1c5f5ae07  patches/kebab-binary-endpoints.patch
+ab92c2823064c4ce04d2b9390bc8070d823e5dd5ebe18e83836c4ba79870c23a  patches/kebab-binary-endpoints-cd2fdf3.patch
+eb27d8b7a47bf2944f4b449f6f75c5f1e88592075398533ba330a9469b963461  patches/ropebwt3-ladder-on-top.patch
+16012b640b230c730027086a72798165f7b2026f995fbecd0d98962f1880e77a  patches/ropebwt3-short-out-on-top.patch
 ```
 
 ## What the ropebwt3 patch adds (`ropebwt3 mem`)
@@ -187,6 +193,36 @@ faster; the larger pseudo-MEM file raises the peak by 0.024 GB.
 **The MEM lengths** (`scripts/mem_profile.py` on the `-l 1` reference, `results/mem_profile.txt`):
 - the median length of each read's longest MEM is 197;
 - the median length of its 10th longest is 115.
+
+## The ladder (`results/ladder/`): the note's second table
+
+The ladder adds one idea per rung, from forward–backward to levels chosen from a sample, on the same reads and
+reference and in the same setup as the first table. It uses the released KeBaB 1.1.0 (`cd2fdf3`) unchanged, writing
+FASTA sorted with `-s`, and ropebwt3 `b408339` with `ropebwt3-top.patch`, `ropebwt3-ladder-on-top.patch` and
+`ropebwt3-short-out-on-top.patch` applied in that order. The options it uses:
+- **`--top=τ`:** adaptive BML, as above.
+- **`--pm=FILE`:** FILE may now be KeBaB's FASTA output. Each header `>NAME:START-END` (1-based, both ends included) is
+  one pseudo-MEM; the sequences are taken from the reads.
+- **`--pm-only`:** search only the pseudo-MEMs, for every level but the last.
+- **`--short-out=FILE`** (needs `--pm-only`): write each read that gets fewer than τ MEMs to FILE, as FASTA in read
+  order, instead of its MEMs. That file is the next level's input.
+
+| rung | what | where |
+|---|---|---|
+| 0-2 | forward–backward, BML, KeBaB + BML, all MEMs ≥ 40 | the first table above |
+| 3 | KeBaB's skip-ahead scan + BML | `results/ladder/` |
+| 4 | the KeBaB authors' `mem -T τ -l 40` (not exact) | `results/ladder/`; the row itself in `results/topT/` |
+| 5 | adaptive BML from 40, whole read from 1 | `results/ladder/` |
+| 6 | levels 40, then 21, then the whole read | `results/ladder/` |
+| 7 | the first level L0 from 5,000 sampled reads, then 21, then the whole read | `results/ladder/`; how to choose L0 in `results/l0_sample/` |
+| 8 | rung 7 without extra passes over the reads: `--short-out`, and the sample drawn by rejection from random byte offsets (`scripts/ladder_sample_rej.py`) | `results/ladder/` (last section) |
+
+- **The driver:** `scripts/ladder.sh` (`MODE=check`, then `MODE=time` after a restart), with its settings in
+  `scripts/ladder_env_*.sh`. `scripts/check_ladder.py` checks every read's MEM lengths against the `-l 1` reference.
+- **The times:** `results/ladder/table.md` (rungs 3-7) and `table8r.md` (rung 8), from `scripts/ladder_table.py`;
+  the raw times are in `ladder_times.tsv` and `rung8r_times.tsv`, the logs in `time.log` and `rung8r_time.log`.
+- **Also there:** an earlier rung 8 that read the sample through a record index (`rung8_times.tsv`, `table8.md`), and
+  the skip-ahead scan's times at each level (`results/skip_ahead/`).
 
 ## Data
 
