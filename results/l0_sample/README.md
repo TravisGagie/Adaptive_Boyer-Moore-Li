@@ -1,8 +1,8 @@
 # Choosing L0 from a sample of the reads (2026-12-03), untimed
 
-This answers the request of 3 December. Everything comes from the whole-read `-l 1` reference (`c1.top30.zst`, each
+Everything comes from the whole-read `-l 1` reference (`c1.top30.zst`, each
 read's 30 longest MEMs with ties) and the read lengths. `scripts/l0_sample.py` writes all the tables to
-`l0_sample.md`; the random samples use the fixed seed 20261203. Nothing was timed or pushed.
+`l0_sample.md`; the random samples use the fixed seed 20261203. Nothing was timed.
 
 **How a sample gives L0.** A read needs no fallback at L0 exactly when its τ-th longest MEM v has length at least L0.
 For a level q, the L0 is the largest x such that at least a fraction q of the reads have v ≥ x. A sample gives
@@ -20,7 +20,7 @@ fall below it: 20 at τ = 10, and 19 at τ = 20.
 | 10 | 115 | 90 | 68 | 52 | 23 | 20 |
 | 20 | 92 | 73 | 55 | 43 | 21 | 19 |
 
-These agree with item 2 of the skip-ahead request. For example, at τ = 20, 87.2% of reads pass at L0 = 60 and 95.8% at
+These agree with item 2 of `../skip_ahead/README.md`. For example, at τ = 20, 87.2% of reads pass at L0 = 60 and 95.8% at
 40.
 
 ## 2. Random samples and 3. the first reads of the file

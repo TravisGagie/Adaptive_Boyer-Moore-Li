@@ -1,4 +1,4 @@
-== time start 2026-12-04 08:39:42; up since 2026-12-04 08:33:01; reads /home/travis/diamond/abml-rt/data/all.fq; ropebwt3 0010bc800dca2e5e
+== time start 2026-12-04 08:39:42; up since 2026-12-04 08:33:01; reads ~/diamond/abml-rt/data/all.fq; ropebwt3 0010bc800dca2e5e
 == round 1 2026-12-04 08:39:42
   rung 8 tau=- fqidx run 1: 20.21 s, peak 31960 KB
   rung 7 tau=- readlist run 1: 20.57 s, peak 3368 KB

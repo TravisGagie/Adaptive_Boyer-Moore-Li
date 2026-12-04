@@ -1,9 +1,8 @@
 # The KeBaB authors' `mem -T` as a row (2026-12-02/03)
 
-This is the addendum to the skip-ahead request. It sets the pipeline that KeBaB 1.1.0 ships, KeBaB with BML and early
+This follows `../skip_ahead`. It sets the pipeline that KeBaB 1.1.0 ships, KeBaB with BML and early
 stopping, against ours, KeBaB with Adaptive BML. This folder holds the untimed part (builds, checks and counters) and
-the times, from a session started after a restart (`scripts/topT_row.sh`). Nothing is pushed, and the
-repository's README is unchanged.
+the times, from a session started after a restart (`scripts/topT_row.sh`).
 
 ## Their pipeline, as released
 

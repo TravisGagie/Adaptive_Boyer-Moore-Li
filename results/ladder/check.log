@@ -1,4 +1,4 @@
-== check start 2026-12-03 20:08:46; up since 2026-12-03 08:44:30; reads /home/travis/diamond/abml-rt/data/all.fq; ropebwt3 da9eb26cd850ab99
+== check start 2026-12-03 20:08:46; up since 2026-12-03 08:44:30; reads ~/diamond/abml-rt/data/all.fq; ropebwt3 da9eb26cd850ab99
 rung 3: S.fa equals rung 2's FASTA, and BML's output on it equals rung 2's (chk.KB)
 rung 5 tau 1: byte-identical to chk.KA.1 (exact)
   tau=1: L0 = 111

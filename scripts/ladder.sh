@@ -1,5 +1,5 @@
 #!/bin/bash
-# The short ladder (final request of 2026-12-03): rungs 3 to 7 at L = 40, tau = 1, 5, 10, 20. KeBaB is the released
+# The short ladder (2026-12-03): rungs 3 to 7 at L = 40, tau = 1, 5, 10, 20. KeBaB is the released
 # cd2fdf3 (1.1.0), FASTA output sorted with -s; our ropebwt3 reads that FASTA's headers (ropebwt3-ladder-on-top.patch).
 # Rungs 5 to 7 give the exact tau longest MEMs of every read.
 #   MODE=check  every step once, untimed (ropebwt3 with TH threads, default 12; KeBaB always -t 1); records each
@@ -19,12 +19,12 @@
 #             (ladder_level.py); then all the reads through the same pipeline from L0 (skip-ahead scan at L0,
 #             --pm-only, split, 21 with fall-back). Every read is run, the sample included, instead of copying the
 #             23 GB of reads without it.
-#   rung 8    (request of 2026-12-04) rung 7 without the extra passes over the reads: the sample is read by seeking
+#   rung 8    (2026-12-04) rung 7 without the extra passes over the reads: the sample is read by seeking
 #             to its records (ladder_sample_idx.py, with the record index FQIDX made once by ladder_fqidx.py; the
 #             same reads as rung 7's sample), and each --pm-only level writes its short reads itself (RB3S
 #             --short-out) for the level at 21, which runs on that small file with the whole-read fall-back. No split
 #             and no seqtk. RUNGS=8 runs rung 8 alone; its outputs must equal rung 7's (CK7).
-#             SAMPLER=rej (request of 2026-12-04, later): the sample is drawn by rejection from random byte offsets
+#             SAMPLER=rej (2026-12-04, later): the sample is drawn by rejection from random byte offsets
 #             (ladder_sample_rej.py, LMIN bytes), with no index and no pass; its L0 differ from rung 7's, so its
 #             outputs are checked like the other rungs' (checksums recorded in CK by MODE=check). No builds.
 # Needs: DATA WORK (common.sh), KEBAB_NEW (cd2fdf3), RB3 (unmodified r285), RB3_T, RB3N (r285 + ropebwt3-top.patch +
@@ -98,7 +98,7 @@ r8s() { done_ 8s && [ -s s8.fa ] && return
   st 8 - scan40 - $KEBAB_NEW scan -i $KBB -o s8.fa -l 40 -s -t 1 --scan-mode skip s8.fq
   ck8 names s8.names; ck8 s.fa s8.fa; mark 8s; }
 # builds: each round, rung 8's record index and rung 7's read list (whole.tsv), each once, timed and compared with
-# the files used (FQIDX, whole.tsv); reported apart from the rungs (request of 2026-12-04)
+# the files used (FQIDX, whole.tsv); reported apart from the rungs
 builds() { done_ builds && return
   st 8 - fqidx - python3 -I $S/ladder_fqidx.py $R fqidx.tmp
   [ "$(sha fqidx.tmp)" = "$(sha $FQIDX)" ] || die "the record index built in run $r differs from FQIDX"

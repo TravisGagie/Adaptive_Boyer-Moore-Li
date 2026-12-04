@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choosing L0 from a sample of the reads (request of 2026-12-03), from the whole-read -l 1 reference.
+"""Choosing L0 from a sample of the reads (2026-12-03), from the whole-read -l 1 reference.
 
   python3 l0_sample.py REF.top30.zst WHOLE.tsv [READS.fq] > out.txt
 

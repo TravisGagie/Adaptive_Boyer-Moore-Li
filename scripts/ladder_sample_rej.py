@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""ladder_sample_rej.py READS.fq n seed LMIN NAMES: rung 8's sample without a pass and without an index (request of
-2026-12-04). Repeats: pick a byte offset uniformly in READS.fq (numpy, fixed seed); find the 4-line FASTQ record that
+"""ladder_sample_rej.py READS.fq n seed LMIN NAMES: rung 8's sample without a pass and without an index
+(2026-12-04). Repeats: pick a byte offset uniformly in READS.fq (numpy, fixed seed); find the 4-line FASTQ record that
 contains it; accept the record with probability LMIN / l, where l is the record's length in bytes (all four lines);
 until n distinct records are accepted (a record accepted twice counts once). Landing in a record has probability
 l / (file size), so each try accepts a given record with probability LMIN / (file size), the same for every record:

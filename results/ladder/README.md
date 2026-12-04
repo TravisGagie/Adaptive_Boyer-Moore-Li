@@ -1,4 +1,4 @@
-# The short ladder (final request of 2026-12-03): untimed preparation
+# The short ladder (2026-12-03): untimed preparation
 
 Each rung keeps the earlier ideas and adds one: rungs 3 to 7 at L = 40, with τ = 1, 5, 10, 20 from rung 4 on.
 **KeBaB** is the released cd2fdf3 (1.1.0), unchanged, writing FASTA sorted with `-s`. Our ideas live only in ropebwt3,
@@ -6,7 +6,7 @@ which now reads that FASTA, so the binary-endpoints KeBaB is not used. Rungs 5 t
 every read, with the whole-read fall-back from L = 1.
 
 **The driver** is `scripts/ladder.sh`: `MODE=check` first, then `MODE=time` after a restart. Its settings are in
-`scripts/ladder_env_2026-12-03.sh`. Nothing is pushed, and the repository's README is unchanged.
+`scripts/ladder_env_2026-12-03.sh`.
 
 ## Our ropebwt3 reads the released KeBaB's output
 
@@ -17,7 +17,7 @@ lines added and 8 changed, comments and help text included. It does two things:
   `--pm` formats.
   - KeBaB's FASTA headers are **1-based with both ends included**, unlike its binary endpoints (0-based, end
     exclusive). For example, `>SRR11071395.2:22521-22793` holds 273 bases, which are the binary record (22520, 22793).
-- **It adds `--no-raise`,** made for the second request's rung 4′ and unused in the final ladder. The threshold
+- **It adds `--no-raise`,** made for an earlier version of rung 4 and unused in the final ladder. The threshold
   stays at `-l` during the search, but the search still stops before a pseudo-MEM shorter than 1 + the τ-th longest
   MEM found.
 
@@ -89,7 +89,7 @@ counts its sample's steps at every τ. Peaks are the largest over a rung's steps
 Rung 4 is not exact: 6,585 / 12,385 / 16,518 / 24,168 reads get fewer than τ MEMs. Rungs 5 to 7 are exact. The three
 runs of every cell agree within 2.1% (`table.md`).
 
-## Rung 8 (request of 2026-12-04): rung 7 without the extra passes over the reads, untimed preparation
+## Rung 8 (2026-12-04): rung 7 without the extra passes over the reads, untimed preparation
 
 Rung 8 is rung 7 with two changes. The levels, L0 = 111 / 80 / 67 / 55, and the seed stay the same, and KeBaB is
 unchanged.
@@ -142,7 +142,7 @@ the file used):
 
 **What is left of "other":** about 1.0 s, the sample read by seeking (0.9-1.1 s) and choosing L0 (under 0.1 s).
 
-## Rung 8 with a rejection sampler (request of 2026-12-04): no pass and no record index
+## Rung 8 with a rejection sampler (2026-12-04): no pass and no record index
 
 `scripts/ladder_sample_rej.py` draws rung 8's sample without reading the whole file and without an index. Each try
 picks a byte offset uniformly in the reads file, finds the 4-line FASTQ record that contains it, and accepts that

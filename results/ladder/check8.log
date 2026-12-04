@@ -1,4 +1,4 @@
-== check start 2026-12-04 08:11:50; up since 2026-12-03 21:34:36; reads /home/travis/diamond/abml-rt/data/all.fq; ropebwt3 da9eb26cd850ab99
+== check start 2026-12-04 08:11:50; up since 2026-12-03 21:34:36; reads ~/diamond/abml-rt/data/all.fq; ropebwt3 da9eb26cd850ab99
   check: rung 8 tau=- sample done 08:11:50
   check: rung 8 tau=- scan40 done 08:11:52
   check: rung 8 tau=1 smem40 done 08:11:54

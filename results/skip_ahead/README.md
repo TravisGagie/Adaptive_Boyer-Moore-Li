@@ -1,8 +1,7 @@
 # KeBaB's skip-ahead scan (2026-12-02/03): Part 1, untimed, and Part 2, timed
 
-The request of 2 December asks whether KeBaB's skip-ahead scan stacks with Adaptive BML. This folder holds Part 1,
-which needs no timed runs. Part 2 (scan times) and Part 3 (the two-by-two) come later. The README at the top of the
-repository is unchanged.
+Does KeBaB's skip-ahead scan stack with Adaptive BML? This folder holds Part 1, which needs no timed runs, and Part 2
+(scan times).
 
 ## Item 1: which KeBaB has skip-ahead
 
@@ -149,4 +148,4 @@ Every timed output was byte-identical to its untimed check. The times are in sec
 | `../../scripts/compare_pm.py` | a read-by-read comparison of two KBPM files (not needed: the files are identical) |
 | `../../scripts/scan_modes.sh` | the driver for Part 2's timed scans |
 | `scan_times.tsv`, `scan_modes.log` | Part 2's times and log |
-| `../../scripts/run_timed_2026-12-03.sh` | the settings for both timed runs of 3 December (Part 2, then the addendum) |
+| `../../scripts/run_timed_2026-12-03.sh` | the settings for both timed runs of 3 December (Part 2, then `../topT`) |
