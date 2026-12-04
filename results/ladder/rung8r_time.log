@@ -1,0 +1,119 @@
+== time start 2026-12-04 16:14:49; up since 2026-12-04 16:14:17; reads /home/travis/diamond/abml-rt/data/all.fq; ropebwt3 0010bc800dca2e5e
+== round 1 2026-12-04 16:14:49
+  rung 8 tau=- sample run 1: 8.46 s, peak 233292 KB
+  rung 8 tau=- scan40 run 1: 2.31 s, peak 267884 KB
+  rung 8 tau=1 smem40 run 1: 1.44 s, peak 858936 KB
+  rung 8 tau=1 sscan21 run 1: 0.15 s, peak 267716 KB
+  rung 8 tau=1 smem21 run 1: 0.28 s, peak 755676 KB
+  rung 8 tau=1 level run 1: 0.01 s, peak 11248 KB
+  tau=1: L0 = 115
+  rung 8 tau=1 scanL0 run 1: 78.31 s, peak 268100 KB
+  rung 8 tau=1 memL0 run 1: 76.58 s, peak 970312 KB
+  rung 8 tau=1 8scan21 run 1: 22.93 s, peak 267820 KB
+  rung 8 tau=1 8mem21 run 1: 6.53 s, peak 995332 KB
+  rung 8 tau=5 smem40 run 1: 2.54 s, peak 858924 KB
+  rung 8 tau=5 sscan21 run 1: 0.30 s, peak 267704 KB
+  rung 8 tau=5 smem21 run 1: 0.34 s, peak 756540 KB
+  rung 8 tau=5 level run 1: 0.03 s, peak 11424 KB
+  tau=5: L0 = 82
+  rung 8 tau=5 scanL0 run 1: 112.54 s, peak 268088 KB
+  rung 8 tau=5 memL0 run 1: 239.47 s, peak 957288 KB
+  rung 8 tau=5 8scan21 run 1: 21.12 s, peak 267692 KB
+  rung 8 tau=5 8mem21 run 1: 17.38 s, peak 994596 KB
+  rung 8 tau=10 smem40 run 1: 4.01 s, peak 859008 KB
+  rung 8 tau=10 sscan21 run 1: 0.39 s, peak 267656 KB
+  rung 8 tau=10 smem21 run 1: 0.58 s, peak 757016 KB
+  rung 8 tau=10 level run 1: 0.04 s, peak 11812 KB
+  tau=10: L0 = 69
+  rung 8 tau=10 scanL0 run 1: 132.35 s, peak 267972 KB
+  rung 8 tau=10 memL0 run 1: 406.34 s, peak 960972 KB
+  rung 8 tau=10 8scan21 run 1: 20.39 s, peak 267820 KB
+  rung 8 tau=10 8mem21 run 1: 46.74 s, peak 995200 KB
+  rung 8 tau=20 smem40 run 1: 6.41 s, peak 858920 KB
+  rung 8 tau=20 sscan21 run 1: 0.29 s, peak 267756 KB
+  rung 8 tau=20 smem21 run 1: 1.34 s, peak 758384 KB
+  rung 8 tau=20 level run 1: 0.07 s, peak 12028 KB
+  tau=20: L0 = 56
+  rung 8 tau=20 scanL0 run 1: 164.30 s, peak 268088 KB
+  rung 8 tau=20 memL0 run 1: 686.75 s, peak 968832 KB
+  rung 8 tau=20 8scan21 run 1: 19.20 s, peak 267696 KB
+  rung 8 tau=20 8mem21 run 1: 146.16 s, peak 994576 KB
+== round 2 2026-12-04 16:52:00
+  rung 8 tau=- sample run 2: 5.80 s, peak 233372 KB
+  rung 8 tau=- scan40 run 2: 2.10 s, peak 267844 KB
+  rung 8 tau=20 smem40 run 2: 6.39 s, peak 858940 KB
+  rung 8 tau=20 sscan21 run 2: 0.20 s, peak 267836 KB
+  rung 8 tau=20 smem21 run 2: 1.33 s, peak 758376 KB
+  rung 8 tau=20 level run 2: 0.07 s, peak 12068 KB
+  tau=20: L0 = 56
+  rung 8 tau=20 scanL0 run 2: 164.51 s, peak 267972 KB
+  rung 8 tau=20 memL0 run 2: 686.89 s, peak 968864 KB
+  rung 8 tau=20 8scan21 run 2: 19.72 s, peak 267836 KB
+  rung 8 tau=20 8mem21 run 2: 146.31 s, peak 994644 KB
+  rung 8 tau=10 smem40 run 2: 4.00 s, peak 858928 KB
+  rung 8 tau=10 sscan21 run 2: 0.39 s, peak 267704 KB
+  rung 8 tau=10 smem21 run 2: 0.58 s, peak 757180 KB
+  rung 8 tau=10 level run 2: 0.04 s, peak 11728 KB
+  tau=10: L0 = 69
+  rung 8 tau=10 scanL0 run 2: 133.98 s, peak 268040 KB
+  rung 8 tau=10 memL0 run 2: 405.92 s, peak 960940 KB
+  rung 8 tau=10 8scan21 run 2: 20.35 s, peak 267716 KB
+  rung 8 tau=10 8mem21 run 2: 46.92 s, peak 995036 KB
+  rung 8 tau=5 smem40 run 2: 2.54 s, peak 858984 KB
+  rung 8 tau=5 sscan21 run 2: 0.25 s, peak 267612 KB
+  rung 8 tau=5 smem21 run 2: 0.35 s, peak 756488 KB
+  rung 8 tau=5 level run 2: 0.03 s, peak 11412 KB
+  tau=5: L0 = 82
+  rung 8 tau=5 scanL0 run 2: 111.76 s, peak 268032 KB
+  rung 8 tau=5 memL0 run 2: 239.63 s, peak 957312 KB
+  rung 8 tau=5 8scan21 run 2: 21.09 s, peak 267740 KB
+  rung 8 tau=5 8mem21 run 2: 17.36 s, peak 994572 KB
+  rung 8 tau=1 smem40 run 2: 1.10 s, peak 859068 KB
+  rung 8 tau=1 sscan21 run 2: 0.37 s, peak 267604 KB
+  rung 8 tau=1 smem21 run 2: 0.29 s, peak 755476 KB
+  rung 8 tau=1 level run 2: 0.02 s, peak 11236 KB
+  tau=1: L0 = 115
+  rung 8 tau=1 scanL0 run 2: 76.88 s, peak 267912 KB
+  rung 8 tau=1 memL0 run 2: 76.20 s, peak 970456 KB
+  rung 8 tau=1 8scan21 run 2: 22.85 s, peak 267832 KB
+  rung 8 tau=1 8mem21 run 2: 6.65 s, peak 995184 KB
+== round 3 2026-12-04 17:29:09
+  rung 8 tau=- sample run 3: 9.52 s, peak 233312 KB
+  rung 8 tau=- scan40 run 3: 2.19 s, peak 267960 KB
+  rung 8 tau=1 smem40 run 3: 1.02 s, peak 858884 KB
+  rung 8 tau=1 sscan21 run 3: 0.16 s, peak 267704 KB
+  rung 8 tau=1 smem21 run 3: 0.28 s, peak 755628 KB
+  rung 8 tau=1 level run 3: 0.02 s, peak 11256 KB
+  tau=1: L0 = 115
+  rung 8 tau=1 scanL0 run 3: 78.55 s, peak 268036 KB
+  rung 8 tau=1 memL0 run 3: 75.84 s, peak 970408 KB
+  rung 8 tau=1 8scan21 run 3: 22.86 s, peak 267832 KB
+  rung 8 tau=1 8mem21 run 3: 6.40 s, peak 995288 KB
+  rung 8 tau=5 smem40 run 3: 2.53 s, peak 858952 KB
+  rung 8 tau=5 sscan21 run 3: 0.36 s, peak 267704 KB
+  rung 8 tau=5 smem21 run 3: 0.35 s, peak 756504 KB
+  rung 8 tau=5 level run 3: 0.03 s, peak 11352 KB
+  tau=5: L0 = 82
+  rung 8 tau=5 scanL0 run 3: 111.72 s, peak 267952 KB
+  rung 8 tau=5 memL0 run 3: 239.85 s, peak 957284 KB
+  rung 8 tau=5 8scan21 run 3: 21.11 s, peak 267780 KB
+  rung 8 tau=5 8mem21 run 3: 17.14 s, peak 994672 KB
+  rung 8 tau=10 smem40 run 3: 3.97 s, peak 858932 KB
+  rung 8 tau=10 sscan21 run 3: 0.38 s, peak 267704 KB
+  rung 8 tau=10 smem21 run 3: 0.57 s, peak 757096 KB
+  rung 8 tau=10 level run 3: 0.04 s, peak 11804 KB
+  tau=10: L0 = 69
+  rung 8 tau=10 scanL0 run 3: 133.86 s, peak 268032 KB
+  rung 8 tau=10 memL0 run 3: 405.52 s, peak 960864 KB
+  rung 8 tau=10 8scan21 run 3: 20.40 s, peak 267760 KB
+  rung 8 tau=10 8mem21 run 3: 46.75 s, peak 995136 KB
+  rung 8 tau=20 smem40 run 3: 6.38 s, peak 859068 KB
+  rung 8 tau=20 sscan21 run 3: 0.41 s, peak 267832 KB
+  rung 8 tau=20 smem21 run 3: 1.34 s, peak 758388 KB
+  rung 8 tau=20 level run 3: 0.07 s, peak 12068 KB
+  tau=20: L0 = 56
+  rung 8 tau=20 scanL0 run 3: 161.70 s, peak 268076 KB
+  rung 8 tau=20 memL0 run 3: 687.12 s, peak 973424 KB
+  rung 8 tau=20 8scan21 run 3: 19.22 s, peak 267776 KB
+  rung 8 tau=20 8mem21 run 3: 146.31 s, peak 994628 KB
+== done 2026-12-04 18:06:18

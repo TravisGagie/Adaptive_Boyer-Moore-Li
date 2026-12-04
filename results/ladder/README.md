@@ -141,3 +141,60 @@ the file used):
   "sample" step only drew names from that list.
 
 **What is left of "other":** about 1.0 s, the sample read by seeking (0.9-1.1 s) and choosing L0 (under 0.1 s).
+
+## Rung 8 with a rejection sampler (request of 2026-12-04): no pass and no record index
+
+`scripts/ladder_sample_rej.py` draws rung 8's sample without reading the whole file and without an index. Each try
+picks a byte offset uniformly in the reads file, finds the 4-line FASTQ record that contains it, and accepts that
+record with probability ℓ_min/ℓ, where ℓ is the record's length in bytes. It stops at 5,000 distinct records, with
+the fixed seed 20261203. **The sample is uniform over reads:** a try lands in a record of ℓ bytes with probability
+ℓ/N, for a file of N bytes, and then accepts it with probability ℓ_min/ℓ, so each try accepts any given record with
+the same probability ℓ_min/N, whatever its length. ℓ_min must be at most the shortest record's length; we use
+10,007 bytes (2 × 5,000 bp, 4 newlines, the `+` and a header of at least 2 bytes, `@` included), and the shortest record is
+10,023 bytes.
+- A try's record is read only as far as needed: once it is known to be longer than ℓ_min/u, for the try's uniform
+  draw u, it would be rejected, so reading stops there. The sample is byte-identical to that of a version that
+  reads every record whole.
+- The record is found from the start of the line holding the offset, going back at most 3 lines, by its `@` header,
+  its `+` line and quality line as long as its sequence line. Tested on every byte offset of a synthetic file whose
+  quality lines start with `@`, and on 3,026 offsets in the real file.
+
+**The sample** (`sample_rej.txt`, `scripts/check_sample_lengths.py`): 20,086 tries and 5,024 acceptances gave 5,000
+distinct records.
+
+| read length (bp) | 10% | 20% | 30% | 40% | 50% | 60% | 70% | 80% | 90% | mean |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| all 581,802 reads | 6,952 | 8,900 | 10,939 | 13,225 | 15,921 | 19,220 | 23,330 | 28,970 | 37,863 | 19,692 |
+| the sample | 7,052 | 8,877 | 10,930 | 13,262 | 15,925 | 19,274 | 23,760 | 29,281 | 37,398 | 19,674 |
+
+A length-biased sample would have mean 28,333 bp. The two-sample Kolmogorov–Smirnov test against all reads gives
+D = 0.0112, p = 0.556 (rung 7's sample: D = 0.0144, p = 0.251).
+
+**L0 changes at every τ:** 115 / 82 / 69 / 56, against rung 7's 111 / 80 / 67 / 55.
+
+**Checks** (`check8r.log`, 2026-12-04 14:42 to 14:58, `RUNGS=8 SAMPLER=rej` with
+`scripts/ladder_env8r_2026-12-04.sh`): `check_ladder.py` is EXACT at every τ. The reads reaching 21 are 61,387 /
+59,991 / 60,136 / 59,866 and the reads searched whole from L = 1 are 2 / 162 / 1,257 / 4,412. The timed run compared
+every round's outputs (the sample, L0, the final lines at L0 and the output at 21) with this run's checksums.
+
+### Timed (2026-12-04 16:14 to 18:06)
+
+`RUNGS=8 SAMPLER=rej MODE=time`, started 32 s after a restart with nothing else running, in the ladder's setup (one
+thread pinned in the 11 GB cgroup, three rounds, τ order reversed in round 2). Every output matched the check.
+`rung8r_time.log` is the log and `rung8r_times.tsv` the times; `table8r.md` is the output of `python3
+scripts/ladder_table.py results/ladder/ladder_times.tsv results/ladder/rung8r_times.tsv`. Seconds, medians of 3,
+shown as total (scan + search + other):
+
+| rung | τ = 1 | 5 | 10 | 20 | peak (GB) |
+|---|---:|---:|---:|---:|---:|
+| 7 | 227 (103 + 83 + 41) | 438 (137 + 258 + 43) | 659 (159 + 455 + 45) | 1,074 (186 + 840 + 47) | 1.018-1.019 |
+| 8, record index (not counted) | 189 (104 + 84 + 1) | 398 (138 + 259 + 1) | 619 (162 + 456 + 1) | 1,029 (189 + 839 + 1) | 1.018-1.019 |
+| 8, rejection sampler | 197 (104 + 84 + 8.5) | 405 (135 + 260 + 8.5) | 622 (157 + 457 + 8.5) | 1,034 (186 + 841 + 8.5) | 1.019 |
+
+- **"Other" is the sample, 8.5 s (8.5 / 5.8 / 9.5),** against 0.6 s untimed with the reads in the page cache. Right
+  after a restart, each of the 20,086 tries is a cold random read, against 5,000 for the record index. Choosing L0 takes
+  under 0.1 s.
+- **The higher L0 changes the rest by little:** the scan at L0 is 2-6 s faster and the search at L0 about the same,
+  while the 60,000 reads reaching 21, against 55,000, cost 1-3 s more at 21.
+- **The three runs of each cell agree within 2.4% at τ = 1, 1.0% at τ = 5 and 0.5% at τ = 10 and 20.** Most of the
+  spread is the sample's.
