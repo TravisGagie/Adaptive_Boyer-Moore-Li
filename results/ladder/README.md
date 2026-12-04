@@ -88,3 +88,35 @@ counts its sample's steps at every τ. Peaks are the largest over a rung's steps
 
 Rung 4 is not exact: 6,585 / 12,385 / 16,518 / 24,168 reads get fewer than τ MEMs. Rungs 5 to 7 are exact. The three
 runs of every cell agree within 2.1% (`table.md`).
+
+## Rung 8 (request of 2026-12-04): rung 7 without the extra passes over the reads, untimed preparation
+
+Rung 8 is rung 7 with two changes. The levels, L0 = 111 / 80 / 67 / 55, and the seed stay the same, and KeBaB is
+unchanged.
+- **Short reads are written as the search goes.** `patches/ropebwt3-short-out-on-top.patch` applies on top of the two
+  patches above. It touches `search.c` only and adds `--short-out=FILE`, which needs `--pm-only`. A read that gets
+  fewer than τ MEMs from its pseudo-MEMs is written to FILE, as FASTA in read order, instead of its MEM lines. Its
+  sequence is turned back from ropebwt3's codes, as `--gap-seq` already does. Standard output then holds only the
+  final lines, so `ladder_split.py` and `seqtk subseq` are gone.
+  - The level at 21 runs KeBaB and ropebwt3 on that small file. Its whole-read fall-back from L = 1 stays inside
+    ropebwt3, as in rungs 5 to 7, so it needs no file and no pass.
+  - Rung 8 does not skip reads by name.
+  - The binary is `~/research/deps/ropebwt3-top5/ropebwt3`, a worktree of b408339 with the three patches
+    (`rung8_binaries.sha256`). The binary that rungs 5 to 7 were timed with is unchanged.
+- **The sample is read without a pass.** `ladder_fqidx.py` writes a record index once per reads file: the byte offset
+  of each FASTQ record, 4.7 MB for the 581,802 reads. It takes one pass, 20.1 s, and is not counted, like `whole.tsv`,
+  the read list that rung 7's sampling also relied on.
+  - `ladder_sample_idx.py` draws the record numbers uniformly without replacement, with the same numpy draw and seed as
+    `ladder_sample.py`. It then reads only those records, by seeking. The sample is uniform over reads whatever their
+    lengths, and it is byte-identical to rung 7's `seqtk` sample.
+  - Untimed, it took 1.1 s, against 19.4 s for rung 7's `seqtk subseq`.
+  - KeBaB's and ropebwt3's passes come after the sample, which sets L0, so they can't write the index within the same
+    run.
+
+**The driver:** `RUNGS=8 scripts/ladder.sh`, with `scripts/ladder_env8_2026-12-04.sh`. Every round, it compares rung 8's
+outputs with rung 7's checksums from the check run: the sample's names and FASTA, L0, the final lines at L0, and the
+output at 21.
+
+**Checks** (`check8.log`, ropebwt3 on 12 threads): every step matched rung 7 byte for byte, and `check_ladder.py` is
+EXACT at every τ. The reads reaching 21 are 55,443 / 55,721 / 54,988 / 56,627, and the reads searched whole from L = 1
+are 2 / 162 / 1,257 / 4,412, the same as rung 7's.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prints the timed ladder's table (2026-12-04) from results/ladder/ladder_times.tsv.
+"""Prints the timed ladder's table (2026-12-04) from results/ladder/ladder_times.tsv, and rung 8's with
+results/ladder/rung8_times.tsv as a second argument.
 
 Per run, a rung's total is the sum of its steps; the table gives the median of the three runs' totals, and the
 medians of the three runs' scan, search and other (sampling, splitting, seqtk, choosing L0) parts. Rungs 4 to 6 use
@@ -8,16 +9,16 @@ every tau. The peak is the largest over the rung's steps and runs, in GB (KiB x 
 """
 import sys, statistics
 from collections import defaultdict
-f = sys.argv[1] if len(sys.argv) > 1 else 'results/ladder/ladder_times.tsv'
+fs = sys.argv[1:] or ['results/ladder/ladder_times.tsv']
 T = {}
-for line in open(f):
+for line in (l for f in fs for l in open(f)):
     x = line.rstrip('\n').split('\t')
     if x[0] == 'rung': continue
     T[(x[0], x[1], int(x[2]), x[3])] = (float(x[4]), int(x[5]))
-SCAN = {'scan', 'scan40', 'sscan21', 'scanL0', '6scan21', '7scan21'}
-SEARCH = {'mem', 'mem40', '6mem21', 'smem40', 'smem21', 'memL0', '7mem21'}
+SCAN = {'scan', 'scan40', 'sscan21', 'scanL0', '6scan21', '7scan21', '8scan21'}
+SEARCH = {'mem', 'mem40', '6mem21', 'smem40', 'smem21', 'memL0', '7mem21', '8mem21'}
 def steps(rung, tau, r):
-    s = [k for k in T if k[2] == r and ((k[0] == rung and k[1] == tau) or (rung == '7' and k[0] == '7' and k[1] == '-'))]
+    s = [k for k in T if k[2] == r and ((k[0] == rung and k[1] == tau) or (rung in '78' and k[0] == rung and k[1] == '-'))]
     if rung in '456': s.append(('3', '-', r, 'scan'))
     return s
 def kind(step): return 'scan' if step in SCAN else 'search' if step in SEARCH else 'other'
@@ -25,7 +26,8 @@ med = statistics.median
 print('| rung | tau | total | scan | search | other | peak GB | runs (totals) |')
 print('|---|---:|---:|---:|---:|---:|---:|---|')
 for rung, taus in (('3', ['-']), ('4', '1 5 10 20'.split()), ('5', '1 5 10 20'.split()), ('6', '1 5 10 20'.split()),
-                   ('7', '1 5 10 20'.split())):
+                   ('7', '1 5 10 20'.split()), ('8', '1 5 10 20'.split())):
+    if not any(k[0] == rung for k in T): continue
     for tau in taus:
         tot, parts, peak = [], defaultdict(list), 0
         for r in (1, 2, 3):

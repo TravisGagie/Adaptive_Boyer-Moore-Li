@@ -1,0 +1,126 @@
+--- a/search.c	2026-12-03 18:34:38.045946151 -0400
++++ b/search.c	2026-12-04 08:09:10.309833601 -0400
+@@ -57,6 +57,7 @@
+ 	uint8_t *seq;
+ 	int64_t id, n_pos;
+ 	int32_t len, n_mem, n_gap, n_pm;
++	int32_t is_short; // --short-out: the read got fewer than --top MEMs from its pseudo-MEMs
+ 	uint64_t *gap;
+ 	uint64_t *pm; // --pm: this read's pseudo-MEMs, each start<<32|end (0-based, end exclusive)
+ 	m_sai_pos_t *mem;
+@@ -75,6 +76,7 @@
+ 	int pm_bin; // --pm-bin: the pseudo-MEM file is binary
+ 	int64_t pm_nread;
+ 	int pm_fa; // --pm: the file is KeBaB's FASTA output (headers ">NAME:START-END"); only the headers are read
++	FILE *short_fp; // --short-out: the reads with fewer than --top MEMs, as FASTA, instead of their MEM lines
+ } pipeline_t;
+ 
+ typedef struct {
+@@ -122,6 +124,7 @@
+ 					rb3_fmd_smem_TG_top(b->km, &p->fmi, en - st, s->seq + st, &b->mem, p->opt->min_occ, p->opt->no_raise? (fixed = min_len, &fixed) : &min_len, t, heap, &n_heap, st);
+ 				}
+ 				free(s->pm); s->pm = 0, s->n_pm = 0;
++				s->is_short = (p->opt->pm_only && n_heap < t);
+ 				if (n_heap < t && !p->opt->pm_only) {
+ 					min_len = 1, n_heap = 0, b->mem.n = 0;
+ 					rb3_fmd_smem_TG_top(b->km, &p->fmi, s->len, s->seq, &b->mem, p->opt->min_occ, p->opt->no_raise? (fixed = min_len, &fixed) : &min_len, t, heap, &n_heap, 0);
+@@ -283,7 +286,14 @@
+ 	for (j = 0; j < t->n_seq; ++j) {
+ 		m_seq_t *s = &t->seq[j];
+ 		out.l = 0;
+-		if (p->opt->algo == RB3_SA_SW && (p->opt->flag & RB3_MF_WRITE_ALL)) { // write all hits in a compact format
++		if (p->short_fp && s->is_short) { // --short-out: write the read (in query order) instead of its MEMs
++			for (i = 0; i < s->len; ++i)
++				s->seq[i] = "$ACGTN"[s->seq[i]];
++			write_name(&out, s);
++			fputc('>', p->short_fp); fputs(out.s, p->short_fp); fputc('\n', p->short_fp);
++			fwrite(s->seq, 1, s->len, p->short_fp); fputc('\n', p->short_fp);
++			for (i = 0; i < s->n_mem; ++i) free(s->mem[i].pos);
++		} else if (p->opt->algo == RB3_SA_SW && (p->opt->flag & RB3_MF_WRITE_ALL)) { // write all hits in a compact format
+ 			write_all_hits(&out, s, &t->rst[j], '+', p->opt->max_all_out);
+ 			rb3_swrst_free(&t->rst[j]);
+ 			if (t->rst_rev) {
+@@ -510,7 +520,7 @@
+ 			s->seq = (uint8_t*)rb3_strdup(ss);
+ 			s->len = len;
+ 			s->id = p->id++;
+-			s->mem = 0, s->n_mem = 0;
++			s->mem = 0, s->n_mem = 0, s->is_short = 0;
+ 			if (p->pm_fp) pm_attach(p, s);
+ 			tot += len;
+ 			if (tot >= p->opt->batch_size)
+@@ -581,6 +591,7 @@
+ 	{ "pm-only",         ko_no_argument,       310 },
+ 	{ "pm-bin",          ko_no_argument,       312 },
+ 	{ "no-raise",        ko_no_argument,       313 },
++	{ "short-out",       ko_required_argument, 314 },
+ 	{ "interval",        ko_no_argument,       311 },
+ 	{ "no-kalloc",       ko_no_argument,       501 },
+ 	{ "dbg-dawg",        ko_no_argument,       502 },
+@@ -593,14 +604,14 @@
+ int main_search(int argc, char *argv[]) // "sw" and "mem" share the same CLI
+ {
+ 	int32_t c, j, is_line = 0, ret, load_flag = 0, no_ssa = 0;
+-	const char *fn_pm = 0;
++	const char *fn_pm = 0, *fn_short = 0;
+ 	rb3_mopt_t opt;
+ 	pipeline_t p;
+ 	ketopt_t o = KETOPT_INIT;
+ 
+ 	rb3_mopt_init(&opt);
+ 	p.opt = &opt, p.id = 0;
+-	p.pm_fp = 0, p.pm_line = 0, p.pm_cap = 0, p.pm_has = 0, p.pm_lineno = 0, p.pm_bin = 0, p.pm_nread = 0, p.pm_fa = 0;
++	p.pm_fp = 0, p.pm_line = 0, p.pm_cap = 0, p.pm_has = 0, p.pm_lineno = 0, p.pm_bin = 0, p.pm_nread = 0, p.pm_fa = 0, p.short_fp = 0;
+ 	while ((c = ketopt(&o, argc, argv, 1, "Ll:c:t:K:MdN:A:B:O:E:C:m:k:uj:ey:a:w:p:bg:", long_options)) >= 0) {
+ 		if (c == 'L') is_line = 1;
+ 		else if (c == 'a') opt.algo = RB3_SA_HAPDIV, opt.hapdiv_k = atoi(o.arg);
+@@ -639,6 +650,7 @@
+ 		else if (c == 311) opt.out_lo = 1; // --interval
+ 		else if (c == 312) p.pm_bin = 1; // --pm-bin
+ 		else if (c == 313) opt.no_raise = 1; // --no-raise
++		else if (c == 314) fn_short = o.arg; // --short-out
+ 		else if (c == 501) opt.flag |= RB3_MF_NO_KALLOC;
+ 		else if (c == 502) rb3_dbg_flag |= RB3_DBG_DAWG;
+ 		else if (c == 503) rb3_dbg_flag |= RB3_DBG_SW;
+@@ -662,8 +674,8 @@
+ 	}
+ 	if (opt.algo == RB3_SA_HAPDIV)
+ 		opt.swo.flag |= RB3_SWF_E2E | RB3_SWF_HAPDIV;
+-	if ((fn_pm && opt.top_t <= 0) || ((opt.pm_only || p.pm_bin) && !fn_pm) || (opt.no_raise && opt.top_t <= 0) || (opt.top_t > 0 && (opt.algo != RB3_SA_MEM_TG || opt.min_gap_len > 0 || (opt.flag & RB3_MF_WRITE_COV)))) {
+-		fprintf(stderr, "ERROR: --pm and --no-raise require --top, and --pm-only and --pm-bin require --pm; --top works only with the default MEM algorithm, and not with --gap or --cov\n");
++	if ((fn_pm && opt.top_t <= 0) || ((opt.pm_only || p.pm_bin) && !fn_pm) || (fn_short && !opt.pm_only) || (opt.no_raise && opt.top_t <= 0) || (opt.top_t > 0 && (opt.algo != RB3_SA_MEM_TG || opt.min_gap_len > 0 || (opt.flag & RB3_MF_WRITE_COV)))) {
++		fprintf(stderr, "ERROR: --pm and --no-raise require --top, --pm-only and --pm-bin require --pm, and --short-out requires --pm-only; --top works only with the default MEM algorithm, and not with --gap or --cov\n");
+ 		return 1;
+ 	}
+ 
+@@ -682,6 +694,8 @@
+ 			fprintf(stderr, "              (all of them if fewer; exact if every MEM of length >=-l lies in a pseudo-MEM)\n");
+ 			fprintf(stderr, "  --pm-bin    the --pm file is binary, little-endian: \"KBPM\", uint32 1, then for every query, in\n");
+ 			fprintf(stderr, "              query order, uint32 n and n pairs of uint32 (START, END), longest first\n");
++			fprintf(stderr, "  --short-out=FILE  with --pm-only, write the queries with fewer than INT MEMs to FILE (FASTA, in\n");
++			fprintf(stderr, "              query order) instead of writing their MEMs\n");
+ 			fprintf(stderr, "  --no-raise  with --top, keep the threshold at -l during the search (plain BML); with --pm, still\n");
+ 			fprintf(stderr, "              stop before a pseudo-MEM shorter than 1 + the INT-th longest MEM found\n");
+ 			fprintf(stderr, "  --interval  after the interval size, also output the first row of each MEM's BWT interval\n");
+@@ -756,6 +770,10 @@
+ 			}
+ 		} else pm_next(&p);
+ 	}
++	if (fn_short && (p.short_fp = fopen(fn_short, "w")) == 0) {
++		fprintf(stderr, "ERROR: failed to open '%s' for writing\n", fn_short);
++		return 1;
++	}
+ 	for (j = o.ind + 1; j < argc; ++j) {
+ 		p.fp = rb3_seq_open(argv[j], is_line);
+ 		if (p.fp == 0) {
+@@ -767,6 +785,10 @@
+ 		rb3_seq_close(p.fp);
+ 	}
+ 	rb3_fmi_free(&p.fmi);
++	if (p.short_fp && fclose(p.short_fp) != 0) {
++		fprintf(stderr, "ERROR: failed to write the --short-out file\n");
++		return 1;
++	}
+ 	if (p.pm_fp) {
+ 		int left = p.pm_has;
+ 		if (p.pm_bin && fgetc(p.pm_fp) != EOF) {

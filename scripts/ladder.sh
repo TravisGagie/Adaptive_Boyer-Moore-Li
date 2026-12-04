@@ -19,11 +19,16 @@
 #             (ladder_level.py); then all the reads through the same pipeline from L0 (skip-ahead scan at L0,
 #             --pm-only, split, 21 with fall-back). Every read is run, the sample included, instead of copying the
 #             23 GB of reads without it.
+#   rung 8    (request of 2026-12-04) rung 7 without the extra passes over the reads: the sample is read by seeking
+#             to its records (ladder_sample_idx.py, with the record index FQIDX made once by ladder_fqidx.py; the
+#             same reads as rung 7's sample), and each --pm-only level writes its short reads itself (RB3S
+#             --short-out) for the level at 21, which runs on that small file with the whole-read fall-back. No split
+#             and no seqtk. RUNGS=8 runs rung 8 alone; its outputs must equal rung 7's (CK7).
 # Needs: DATA WORK (common.sh), KEBAB_NEW (cd2fdf3), RB3 (unmodified r285), RB3_T, RB3N (r285 + ropebwt3-top.patch +
 # ropebwt3-ladder-on-top.patch), CK, REFS, CHKFA, CHKBML, OURS40 (chk.KA.tau: rung 5's output with the ordinary scan).
 source "$(dirname "$0")/common.sh"
 : "${MODE:?}" "${KEBAB_NEW:?}" "${RB3:?}" "${RB3_T:?}" "${RB3N:?}" "${CK:?}" "${REFS:?}" "${CHKFA:?}" "${CHKBML:?}" "${OURS40:?}"
-TS=${TS:-"1 5 10 20"}; NR=${NR:-3}; TH=${TH:-12}; NS=${NS:-5000}; SEED=${SEED:-20261203}; Q=${Q:-0.9}
+RUNGS=${RUNGS:-"3 4 5 6 7"}; TS=${TS:-"1 5 10 20"}; NR=${NR:-3}; TH=${TH:-12}; NS=${NS:-5000}; SEED=${SEED:-20261203}; Q=${Q:-0.9}
 cd "$WORK" || exit 1; mkdir -p "$CK"
 if [ ! -s whole.tsv ]; then
   if [ "$(head -c1 $R)" = @ ]; then awk 'NR % 4 == 1 {n = substr($1, 2)} NR % 4 == 2 {printf "%s\t0\t%d\n", n, length($0)}' $R > whole.tsv
@@ -82,9 +87,43 @@ r7() { local t=$1 L0; done_ 7.$t && return
   st 7 $t memL0 MA.$t $RB3N mem -t $(thr) --top=$t -l $L0 --pm=m.$t.fa --pm-only $IDX $R
   tier 7 $t 7 MA.$t whole.tsv $R; same 7pass.$t pass7.$t; same 7B.$t B7.$t
   rm -f sA.$t passs.$t shorts.$t Bs.$t m.$t.fa MA.$t; [ $MODE = time ] && rm pass7.$t B7.$t short7.$t; mark 7.$t; }
+r8s() { done_ 8s && [ -s s8.fa ] && return
+  st 8 - sample s8.fq python3 -I $S/ladder_sample_idx.py $R $FQIDX $NS $SEED s8.names
+  st 8 - scan40 - $KEBAB_NEW scan -i $KBB -o s8.fa -l 40 -s -t 1 --scan-mode skip s8.fq
+  [ "$(sha s8.names)" = "$(cat $CK7/7names.sha)" ] || die "rung 8's sample differs from rung 7's"
+  [ "$(sha s8.fa)" = "$(cat $CK7/7s.fa.sha)" ] || die "rung 8's sample FASTA differs from rung 7's"; mark 8s; }
+r8() { local t=$1 L0; done_ 8.$t && return
+  st 8 $t smem40 passs8.$t $RB3S mem -t $(thr) --top=$t -l 40 --pm=s8.fa --pm-only --short-out=shorts8.$t.fa $IDX s8.fq
+  st 8 $t sscan21 - $KEBAB_NEW scan -i $KBB -o fs8.$t.fa -l 21 -s -t 1 shorts8.$t.fa
+  st 8 $t smem21 Bs8.$t $RB3S mem -t $(thr) --top=$t -l 21 --pm=fs8.$t.fa $IDX shorts8.$t.fa
+  st 8 $t level L0.$t python3 -I $S/ladder_level.py passs8.$t,Bs8.$t s8.names $t $Q
+  L0=$(cat L0.$t); [ "$(sha L0.$t)" = "$(cat $CK7/7L0.$t.sha)" ] || die "rung 8's L0 at tau $t differs from rung 7's"; echo "  tau=$t: L0 = $L0"
+  st 8 $t scanL0 - $KEBAB_NEW scan -i $KBB -o m8.$t.fa -l $L0 -s -t 1 --scan-mode skip $R
+  st 8 $t memL0 pass8.$t $RB3S mem -t $(thr) --top=$t -l $L0 --pm=m8.$t.fa --pm-only --short-out=short8.$t.fa $IDX $R
+  st 8 $t 8scan21 - $KEBAB_NEW scan -i $KBB -o f8.$t.fa -l 21 -s -t 1 short8.$t.fa
+  st 8 $t 8mem21 B8.$t $RB3S mem -t $(thr) --top=$t -l 21 --pm=f8.$t.fa $IDX short8.$t.fa
+  [ "$(sha pass8.$t)" = "$(cat $CK7/7pass.$t.sha)" ] || die "rung 8's final lines at L0 (tau $t) differ from rung 7's"
+  [ "$(sha B8.$t)" = "$(cat $CK7/7B.$t.sha)" ] || die "rung 8's output at 21 (tau $t) differs from rung 7's"
+  rm -f passs8.$t shorts8.$t.fa fs8.$t.fa Bs8.$t m8.$t.fa f8.$t.fa; [ $MODE = time ] && rm pass8.$t B8.$t short8.$t.fa; mark 8.$t; }
 
-echo "== $MODE start $(date '+%F %T'); up since $(uptime -s); reads $R; ropebwt3 $(sha256sum < $RB3N | cut -c1-16)"
-if [ $MODE = check ]; then
+echo "== $MODE start $(date '+%F %T'); up since $(uptime -s); reads $R; ropebwt3 $(sha256sum < ${RB3S:-$RB3N} | cut -c1-16)"
+if [ "$RUNGS" = 8 ]; then
+  : "${RB3S:?}" "${FQIDX:?}" "${CK7:?}"
+  if [ $MODE = check ]; then
+    r8s; for t in $TS; do r8 $t; done
+    for t in $TS; do
+      python3 -I $S/check_ladder.py pass8.$t,B8.$t $REFS/c1.top30.zst whole.tsv $t 0
+      grep '^>' short8.$t.fa | cut -c2- > short8.$t
+      echo "tau $t: rung 8: L0 $(cat L0.$t); at L0 $(wc -l < whole.tsv) reads, at 21 $(wc -l < short8.$t), whole from 1 $(python3 -I $S/ladder_whole.py B8.$t short8.$t $t)"
+    done
+  else
+    for r in $(seq 1 $NR); do
+      echo "== round $r $(date '+%F %T')"; r8s
+      if [ $((r % 2)) = 1 ]; then for t in $TS; do r8 $t; done; else for t in $(echo $TS | tr ' ' '\n' | tac); do r8 $t; done; fi
+      rm -f s8.fa s8.fq s8.names
+    done
+  fi
+elif [ $MODE = check ]; then
   scanS; bml; echo "rung 3: S.fa equals rung 2's FASTA, and BML's output on it equals rung 2's (chk.KB)"; r7s
   for t in $TS; do r4 $t; r5 $t; echo "rung 5 tau $t: byte-identical to chk.KA.$t (exact)"; r6 $t; r7 $t; done
   echo "== checks $(date +%T)"
