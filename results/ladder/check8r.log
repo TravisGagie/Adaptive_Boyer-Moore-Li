@@ -1,0 +1,48 @@
+== check start 2026-12-04 14:42:33; up since 2026-12-04 08:33:01; reads /home/travis/diamond/abml-rt/data/all.fq; ropebwt3 0010bc800dca2e5e
+  check: rung 8 tau=- sample done 14:42:34
+  check: rung 8 tau=- scan40 done 14:42:36
+  check: rung 8 tau=1 smem40 done 14:42:37
+  check: rung 8 tau=1 sscan21 done 14:42:37
+  check: rung 8 tau=1 smem21 done 14:42:38
+  check: rung 8 tau=1 level done 14:42:38
+  tau=1: L0 = 115
+  check: rung 8 tau=1 scanL0 done 14:43:58
+  check: rung 8 tau=1 memL0 done 14:44:26
+  check: rung 8 tau=1 8scan21 done 14:44:49
+  check: rung 8 tau=1 8mem21 done 14:44:52
+  check: rung 8 tau=5 smem40 done 14:44:54
+  check: rung 8 tau=5 sscan21 done 14:44:54
+  check: rung 8 tau=5 smem21 done 14:44:54
+  check: rung 8 tau=5 level done 14:44:54
+  tau=5: L0 = 82
+  check: rung 8 tau=5 scanL0 done 14:46:50
+  check: rung 8 tau=5 memL0 done 14:47:33
+  check: rung 8 tau=5 8scan21 done 14:47:55
+  check: rung 8 tau=5 8mem21 done 14:47:58
+  check: rung 8 tau=10 smem40 done 14:48:00
+  check: rung 8 tau=10 sscan21 done 14:48:00
+  check: rung 8 tau=10 smem21 done 14:48:00
+  check: rung 8 tau=10 level done 14:48:01
+  tau=10: L0 = 69
+  check: rung 8 tau=10 scanL0 done 14:50:20
+  check: rung 8 tau=10 memL0 done 14:51:21
+  check: rung 8 tau=10 8scan21 done 14:51:42
+  check: rung 8 tau=10 8mem21 done 14:51:49
+  check: rung 8 tau=20 smem40 done 14:51:51
+  check: rung 8 tau=20 sscan21 done 14:51:51
+  check: rung 8 tau=20 smem21 done 14:51:52
+  check: rung 8 tau=20 level done 14:51:52
+  tau=20: L0 = 56
+  check: rung 8 tau=20 scanL0 done 14:54:39
+  check: rung 8 tau=20 memL0 done 14:56:12
+  check: rung 8 tau=20 8scan21 done 14:56:31
+  check: rung 8 tau=20 8mem21 done 14:56:51
+pass8.1,B8.1 t = 1 L = 0: reads 581802, MEMs 581802, reads with fewer than t MEMs 0; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 1: rung 8: L0 115; at L0 581802 reads, at 21 61387, whole from 1 2
+pass8.5,B8.5 t = 5 L = 0: reads 581802, MEMs 2909010, reads with fewer than t MEMs 0; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 5: rung 8: L0 82; at L0 581802 reads, at 21 59991, whole from 1 162
+pass8.10,B8.10 t = 10 L = 0: reads 581802, MEMs 5818020, reads with fewer than t MEMs 0; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 10: rung 8: L0 69; at L0 581802 reads, at 21 60136, whole from 1 1257
+pass8.20,B8.20 t = 20 L = 0: reads 581802, MEMs 11636040, reads with fewer than t MEMs 0; more than t 0, duplicates 0, not reference MEMs 0, wrong lengths 0 -> EXACT
+tau 20: rung 8: L0 56; at L0 581802 reads, at 21 59866, whole from 1 4412
+== done 2026-12-04 14:58:21

@@ -1,0 +1,6 @@
+tries 20086, acceptances 5024, distinct records 5000 (LMIN 10007, file 22927307957 bytes, seed 20261203)
+reads: all 581802, sample 5000 (distinct 5000)
+deciles (bp), all reads: 6952 8900 10939 13225 15921 19220 23330 28970 37863
+deciles (bp), sample:    7052 8877 10930 13262 15925 19274 23760 29281 37398
+mean (bp): all 19692, sample 19674; a length-biased sample would have mean 28333
+Kolmogorov-Smirnov: D = 0.0112, p = 0.556

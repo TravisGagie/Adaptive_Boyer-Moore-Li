@@ -24,6 +24,9 @@
 #             same reads as rung 7's sample), and each --pm-only level writes its short reads itself (RB3S
 #             --short-out) for the level at 21, which runs on that small file with the whole-read fall-back. No split
 #             and no seqtk. RUNGS=8 runs rung 8 alone; its outputs must equal rung 7's (CK7).
+#             SAMPLER=rej (request of 2026-12-04, later): the sample is drawn by rejection from random byte offsets
+#             (ladder_sample_rej.py, LMIN bytes), with no index and no pass; its L0 differ from rung 7's, so its
+#             outputs are checked like the other rungs' (checksums recorded in CK by MODE=check). No builds.
 # Needs: DATA WORK (common.sh), KEBAB_NEW (cd2fdf3), RB3 (unmodified r285), RB3_T, RB3N (r285 + ropebwt3-top.patch +
 # ropebwt3-ladder-on-top.patch), CK, REFS, CHKFA, CHKBML, OURS40 (chk.KA.tau: rung 5's output with the ordinary scan).
 source "$(dirname "$0")/common.sh"
@@ -87,11 +90,13 @@ r7() { local t=$1 L0; done_ 7.$t && return
   st 7 $t memL0 MA.$t $RB3N mem -t $(thr) --top=$t -l $L0 --pm=m.$t.fa --pm-only $IDX $R
   tier 7 $t 7 MA.$t whole.tsv $R; same 7pass.$t pass7.$t; same 7B.$t B7.$t
   rm -f sA.$t passs.$t shorts.$t Bs.$t m.$t.fa MA.$t; [ $MODE = time ] && rm pass7.$t B7.$t short7.$t; mark 7.$t; }
+# ck8 KEY FILE: rung 8's FILE must equal rung 7's output KEY (CK7); with SAMPLER=rej, its own check run's (CK)
+ck8() { if [ "$SAMPLER" = rej ]; then same 8r.$1 $2; else [ "$(sha $2)" = "$(cat $CK7/7$1.sha)" ] || die "rung 8's $2 differs from rung 7's (run $r)"; fi; }
 r8s() { done_ 8s && [ -s s8.fa ] && return
-  st 8 - sample s8.fq python3 -I $S/ladder_sample_idx.py $R $FQIDX $NS $SEED s8.names
+  if [ "$SAMPLER" = rej ]; then st 8 - sample s8.fq python3 -I $S/ladder_sample_rej.py $R $NS $SEED ${LMIN:?} s8.names
+  else st 8 - sample s8.fq python3 -I $S/ladder_sample_idx.py $R $FQIDX $NS $SEED s8.names; fi
   st 8 - scan40 - $KEBAB_NEW scan -i $KBB -o s8.fa -l 40 -s -t 1 --scan-mode skip s8.fq
-  [ "$(sha s8.names)" = "$(cat $CK7/7names.sha)" ] || die "rung 8's sample differs from rung 7's"
-  [ "$(sha s8.fa)" = "$(cat $CK7/7s.fa.sha)" ] || die "rung 8's sample FASTA differs from rung 7's"; mark 8s; }
+  ck8 names s8.names; ck8 s.fa s8.fa; mark 8s; }
 # builds: each round, rung 8's record index and rung 7's read list (whole.tsv), each once, timed and compared with
 # the files used (FQIDX, whole.tsv); reported apart from the rungs (request of 2026-12-04)
 builds() { done_ builds && return
@@ -105,13 +110,12 @@ r8() { local t=$1 L0; done_ 8.$t && return
   st 8 $t sscan21 - $KEBAB_NEW scan -i $KBB -o fs8.$t.fa -l 21 -s -t 1 shorts8.$t.fa
   st 8 $t smem21 Bs8.$t $RB3S mem -t $(thr) --top=$t -l 21 --pm=fs8.$t.fa $IDX shorts8.$t.fa
   st 8 $t level L0.$t python3 -I $S/ladder_level.py passs8.$t,Bs8.$t s8.names $t $Q
-  L0=$(cat L0.$t); [ "$(sha L0.$t)" = "$(cat $CK7/7L0.$t.sha)" ] || die "rung 8's L0 at tau $t differs from rung 7's"; echo "  tau=$t: L0 = $L0"
+  L0=$(cat L0.$t); ck8 L0.$t L0.$t; echo "  tau=$t: L0 = $L0"
   st 8 $t scanL0 - $KEBAB_NEW scan -i $KBB -o m8.$t.fa -l $L0 -s -t 1 --scan-mode skip $R
   st 8 $t memL0 pass8.$t $RB3S mem -t $(thr) --top=$t -l $L0 --pm=m8.$t.fa --pm-only --short-out=short8.$t.fa $IDX $R
   st 8 $t 8scan21 - $KEBAB_NEW scan -i $KBB -o f8.$t.fa -l 21 -s -t 1 short8.$t.fa
   st 8 $t 8mem21 B8.$t $RB3S mem -t $(thr) --top=$t -l 21 --pm=f8.$t.fa $IDX short8.$t.fa
-  [ "$(sha pass8.$t)" = "$(cat $CK7/7pass.$t.sha)" ] || die "rung 8's final lines at L0 (tau $t) differ from rung 7's"
-  [ "$(sha B8.$t)" = "$(cat $CK7/7B.$t.sha)" ] || die "rung 8's output at 21 (tau $t) differs from rung 7's"
+  ck8 pass.$t pass8.$t; ck8 B.$t B8.$t
   rm -f passs8.$t shorts8.$t.fa fs8.$t.fa Bs8.$t m8.$t.fa f8.$t.fa; [ $MODE = time ] && rm pass8.$t B8.$t short8.$t.fa; mark 8.$t; }
 
 echo "== $MODE start $(date '+%F %T'); up since $(uptime -s); reads $R; ropebwt3 $(sha256sum < ${RB3S:-$RB3N} | cut -c1-16)"
@@ -127,7 +131,8 @@ if [ "$RUNGS" = 8 ]; then
   else
     for r in $(seq 1 $NR); do
       echo "== round $r $(date '+%F %T')"
-      if [ $((r % 2)) = 1 ]; then builds; r8s; for t in $TS; do r8 $t; done; else r8s; for t in $(echo $TS | tr ' ' '\n' | tac); do r8 $t; done; builds; fi
+      B=builds; [ "$SAMPLER" = rej ] && B=:
+      if [ $((r % 2)) = 1 ]; then $B; r8s; for t in $TS; do r8 $t; done; else r8s; for t in $(echo $TS | tr ' ' '\n' | tac); do r8 $t; done; $B; fi
       rm -f s8.fa s8.fq s8.names
     done
   fi
